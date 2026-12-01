@@ -1,0 +1,8 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>google-artifact smoke OK</title></head>
+<body style="font-family:system-ui;padding:2rem">
+<h1>google-artifact smoke OK</h1>
+<p id="out">server call pending…</p>
+<script>
+google.script.run.withSuccessHandler(function(v){document.getElementById('out').textContent='server: 2+3='+v;}).add(2,3);
+</script></body></html>

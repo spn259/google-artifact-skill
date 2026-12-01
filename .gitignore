@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+deployment.json
+*client_secret*.json
+*token*.json
+.env

@@ -1,0 +1,800 @@
+<style>
+  body { padding-top: 52px; }
+  body.rail-open main,
+  body.rail-open .page {
+    margin-right: 372px;
+    margin-left: auto;
+  }
+  @media (max-width: 1180px) {
+    body.rail-open main,
+    body.rail-open .page { margin-right: auto; }
+  }
+  .doc-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e2e8f0;
+    padding: 9px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #334155; min-width: 0; }
+  .topbar-hint { color: #64748b; font-size: 12.5px; }
+  @media (max-width: 720px) { .topbar-hint { display: none; } }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .account-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px;
+    padding: 3px 10px 3px 4px; font-size: 12.5px; color: #334155; max-width: 260px;
+  }
+  .account-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ga-avatar {
+    width: 22px; height: 22px; border-radius: 999px; color: #ffffff;
+    font-size: 11.5px; font-weight: 700; display: inline-flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .ga-avatar.sm { width: 26px; height: 26px; font-size: 12px; }
+  .ga-tool-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0;
+    border-radius: 8px; padding: 6px 11px; font-family: inherit;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .ga-tool-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .ga-tool-btn.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+  .ga-tool-count {
+    background: #eef2ff; color: #4f46e5; border-radius: 999px;
+    padding: 1px 7px; font-size: 11.5px; font-weight: 700;
+  }
+  .ga-tool-btn.active .ga-tool-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+
+  .commentable { position: relative; border-radius: 8px; transition: background 0.15s ease, box-shadow 0.15s ease; }
+  body.comment-mode .commentable { cursor: crosshair; }
+  body.comment-mode .commentable:hover { background: #fefce8; box-shadow: 0 0 0 2px #fde047; }
+  .commentable.has-threads { background: rgba(254, 249, 195, 0.45); }
+  .commentable.is-focused { background: #fef9c3; box-shadow: 0 0 0 2px #eab308; }
+  mark.doc-hl { background: #fef08a; color: inherit; border-radius: 3px; padding: 0 2px; cursor: pointer; }
+  mark.doc-hl.active { background: #fde047; box-shadow: 0 0 0 1px #ca8a04; }
+
+  .margin-tools { position: absolute; top: 2px; right: -34px; display: flex; flex-direction: column; gap: 4px; z-index: 10; }
+  @media (max-width: 900px) { .margin-tools { right: 4px; top: 4px; } }
+  .inline-add-btn {
+    width: 26px; height: 26px; border-radius: 999px; border: 1px solid #e2e8f0;
+    background: #ffffff; color: #4f46e5; font-size: 15px; font-weight: 700; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; opacity: 0; transition: opacity 0.12s ease, transform 0.12s ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  .commentable:hover > .margin-tools > .inline-add-btn,
+  .inline-add-btn:focus { opacity: 1; }
+  .inline-add-btn:hover { background: #4f46e5; color: #ffffff; border-color: #4f46e5; transform: scale(1.06); }
+  .inline-count-btn {
+    min-width: 26px; height: 24px; padding: 0 6px; border-radius: 999px;
+    border: 1px solid #f59e0b; background: #fef3c7; color: #92400e;
+    font-size: 11.5px; font-weight: 700; display: inline-flex;
+    align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  .inline-count-btn:hover { background: #fde68a; }
+
+  .selection-pop {
+    position: fixed; z-index: 60; display: none; align-items: center; gap: 6px;
+    background: #0f172a; color: #ffffff; border: none; border-radius: 999px;
+    padding: 7px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
+  }
+  .selection-pop:hover { background: #4f46e5; }
+
+  .comments-rail {
+    position: fixed; top: 52px; right: 0; bottom: 0; width: 356px; max-width: 92vw;
+    background: #f8fafc; border-left: 1px solid #e2e8f0; z-index: 45;
+    display: flex; flex-direction: column; transform: translateX(100%);
+    transition: transform 0.2s ease;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  body.rail-open .comments-rail { transform: translateX(0); }
+  .rail-head {
+    padding: 12px 14px; background: #ffffff; border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .rail-tabs { display: inline-flex; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 2px; gap: 2px; }
+  .rail-tab {
+    border: none; background: transparent; color: #64748b; font-family: inherit;
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  }
+  .rail-tab.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+  .rail-close {
+    background: transparent; border: 1px solid #e2e8f0; border-radius: 6px;
+    width: 28px; height: 28px; color: #64748b; font-size: 15px; cursor: pointer;
+  }
+  .rail-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .rail-empty {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 18px 16px; font-size: 13.5px; color: #64748b; line-height: 1.55;
+  }
+
+  .thread-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .thread-card.active { border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14); }
+  .thread-card.composer { border-color: #4f46e5; }
+  .thread-anchor {
+    font-size: 12px; color: #92400e; background: #fef3c7; border: 1px solid #fde68a;
+    border-radius: 7px; padding: 5px 8px; cursor: pointer;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .thread-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .thread-user { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .thread-user-meta { min-width: 0; line-height: 1.25; }
+  .thread-name { font-size: 13px; font-weight: 700; color: #0f172a; display: block; }
+  .thread-sub {
+    font-size: 11.5px; color: #64748b; display: block;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 185px;
+  }
+  .thread-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .ga-icon-btn {
+    background: transparent; border: 1px solid #e2e8f0; border-radius: 6px;
+    padding: 3px 7px; font-family: inherit; font-size: 11.5px; font-weight: 600;
+    color: #334155; cursor: pointer;
+  }
+  .ga-icon-btn:hover { background: #f8fafc; }
+  .ga-icon-btn.resolve:hover { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .ga-icon-btn.del:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  .thread-text { margin: 0; font-size: 13.5px; line-height: 1.5; color: #334155; white-space: pre-wrap; }
+  .replies-list { border-top: 1px solid #e2e8f0; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .reply-item { display: flex; flex-direction: column; gap: 4px; }
+  .thread-input, .thread-name-input {
+    width: 100%; font-family: inherit; font-size: 13px; color: #0f172a;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px;
+  }
+  .thread-input { min-height: 66px; resize: vertical; }
+  .reply-row { display: flex; gap: 6px; margin-top: 2px; }
+  .reply-row input {
+    flex: 1; font-family: inherit; font-size: 12.5px; color: #0f172a;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 6px 8px;
+  }
+  .ga-btn-primary {
+    background: #4f46e5; color: #ffffff; border: none; border-radius: 7px;
+    padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .ga-btn-primary:disabled { opacity: 0.6; cursor: default; }
+  .ga-btn-ghost {
+    background: transparent; color: #334155; border: 1px solid #e2e8f0; border-radius: 7px;
+    padding: 6px 10px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .composer-footer { display: flex; justify-content: flex-end; gap: 6px; }
+</style>
+
+<header class="doc-topbar">
+  <div class="topbar-left">
+    <span class="account-pill" id="account-pill" title="Signed-in Google Account">
+      <span class="ga-avatar" id="viewer-avatar" style="background:#4f46e5;">G</span>
+      <span class="account-email" id="viewer-label">Loading Google account…</span>
+    </span>
+    <span class="topbar-hint">Highlight any text or click <strong>+</strong> on any block to comment</span>
+  </div>
+  <div class="topbar-right">
+    <button type="button" class="ga-tool-btn" id="btn-comment-mode" title="Click anywhere on the page to leave a comment">+ Comment Mode</button>
+    <button type="button" class="ga-tool-btn" id="btn-toggle-rail">
+      <span>Comments</span>
+      <span class="ga-tool-count" id="open-count">0</span>
+    </button>
+  </div>
+</header>
+
+<button type="button" class="selection-pop" id="selection-pop">+ Comment on selection</button>
+
+<aside class="comments-rail" id="comments-rail" aria-label="Document Comments">
+  <div class="rail-head">
+    <div class="rail-tabs">
+      <button type="button" class="rail-tab active" id="tab-open">Open (0)</button>
+      <button type="button" class="rail-tab" id="tab-resolved">Resolved (0)</button>
+    </div>
+    <button type="button" class="rail-close" id="btn-close-rail" title="Close comments">&times;</button>
+  </div>
+  <div class="rail-body" id="rail-body"></div>
+</aside>
+
+<script>
+  (function() {
+    var pageEl = document.getElementById('doc-page') || document.querySelector('main') || document.querySelector('article') || document.body;
+    var railBody = document.getElementById('rail-body');
+    var btnCommentMode = document.getElementById('btn-comment-mode');
+    var btnToggleRail = document.getElementById('btn-toggle-rail');
+    var btnCloseRail = document.getElementById('btn-close-rail');
+    var openCountEl = document.getElementById('open-count');
+    var tabOpen = document.getElementById('tab-open');
+    var tabResolved = document.getElementById('tab-resolved');
+    var selPop = document.getElementById('selection-pop');
+    var viewerAvatar = document.getElementById('viewer-avatar');
+    var viewerLabel = document.getElementById('viewer-label');
+
+    var state = {
+      viewer: { email: '', name: 'Guest', initial: 'G', color: '#4f46e5', isGoogleAccount: false },
+      threads: [],
+      tab: 'open',
+      activeThreadId: null,
+      commentMode: false,
+      composer: null,
+      pendingSelection: null,
+      fallbackAuthor: ''
+    };
+    var anchorMap = {};
+
+    function hasAppsScript() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      } catch (e) { return iso || ''; }
+    }
+
+    function snippetFor(el) {
+      var clone = el.cloneNode(true);
+      var tools = clone.querySelectorAll('.margin-tools');
+      for (var i = 0; i < tools.length; i++) tools[i].remove();
+      var txt = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt) txt = el.getAttribute('aria-label') || el.tagName;
+      return txt.length > 96 ? txt.slice(0, 96) + '…' : txt;
+    }
+
+    function initAnchors() {
+      var selectors = [
+        'h1', 'h2', 'h3', '.subtitle', '.kpi', '.card', '.figure',
+        '.example', '.stat-pill', '.table-wrap', 'table', 'details',
+        'p', 'li'
+      ];
+      var nodes = pageEl.querySelectorAll(selectors.join(','));
+      var idx = 0;
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (el.closest('.doc-topbar') || el.closest('.comments-rail') || el.closest('.margin-tools') || el.classList.contains('footer')) continue;
+        if (el.parentElement && el.parentElement.closest('.commentable') && (el.tagName === 'P' || el.tagName === 'LI')) continue;
+        var id = 'blk-' + (idx++);
+        el.dataset.anchorId = id;
+        el.classList.add('commentable');
+        anchorMap[id] = el;
+
+        var tools = document.createElement('div');
+        tools.className = 'margin-tools';
+        var addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'inline-add-btn';
+        addBtn.title = 'Add comment here';
+        addBtn.textContent = '+';
+        (function(anchorId, anchorEl) {
+          addBtn.addEventListener('click', function(ev) {
+            ev.stopPropagation();
+            openComposer(anchorId, snippetFor(anchorEl), '');
+          });
+        })(id, el);
+        tools.appendChild(addBtn);
+        el.appendChild(tools);
+      }
+
+      pageEl.addEventListener('click', function(ev) {
+        if (!state.commentMode) return;
+        if (ev.target.closest('.margin-tools')) return;
+        var anchorEl = ev.target.closest('.commentable');
+        if (!anchorEl) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        setCommentMode(false);
+        openComposer(anchorEl.dataset.anchorId, snippetFor(anchorEl), '');
+      }, true);
+    }
+
+    function setRailOpen(open) {
+      document.body.classList.toggle('rail-open', Boolean(open));
+      btnToggleRail.classList.toggle('active', Boolean(open));
+    }
+
+    function setCommentMode(on) {
+      state.commentMode = Boolean(on);
+      document.body.classList.toggle('comment-mode', state.commentMode);
+      btnCommentMode.classList.toggle('active', state.commentMode);
+      btnCommentMode.textContent = state.commentMode ? 'Click anything to comment (Esc)' : '+ Comment Mode';
+    }
+
+    function renderViewer() {
+      var v = state.viewer;
+      viewerAvatar.textContent = v.initial || 'G';
+      viewerAvatar.style.background = v.color || '#4f46e5';
+      if (v.email) {
+        viewerLabel.textContent = v.email;
+        viewerLabel.title = 'Signed in with Google (' + v.email + ')';
+      } else if (hasAppsScript()) {
+        viewerLabel.textContent = v.name || 'Guest';
+      } else {
+        viewerLabel.textContent = 'Preview Mode';
+      }
+    }
+
+    function clearInlineHighlights() {
+      var marks = pageEl.querySelectorAll('mark.doc-hl');
+      for (var i = 0; i < marks.length; i++) {
+        var m = marks[i];
+        var parent = m.parentNode;
+        if (!parent) continue;
+        parent.replaceChild(document.createTextNode(m.textContent), m);
+        parent.normalize();
+      }
+    }
+
+    function highlightQuoteInElement(el, quote, threadId) {
+      if (!el || !quote || quote.length < 2) return;
+      var needle = quote.trim();
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement && (node.parentElement.closest('.margin-tools') || node.parentElement.tagName === 'MARK')) continue;
+        var idx = node.nodeValue.indexOf(needle);
+        if (idx !== -1) {
+          var mark = document.createElement('mark');
+          mark.className = 'doc-hl' + (state.activeThreadId === threadId ? ' active' : '');
+          mark.dataset.threadId = threadId;
+          mark.textContent = node.nodeValue.slice(idx, idx + needle.length);
+          mark.title = 'Click to view comment';
+          mark.addEventListener('click', function(ev) {
+            ev.stopPropagation();
+            focusThread(threadId, false);
+          });
+          var frag = document.createDocumentFragment();
+          var before = node.nodeValue.slice(0, idx);
+          var after = node.nodeValue.slice(idx + needle.length);
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(mark);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          return;
+        }
+      }
+    }
+
+    function syncDocumentMarkers() {
+      clearInlineHighlights();
+      var countsByAnchor = {};
+      var openThreads = state.threads.filter(function(t) { return !t.resolved; });
+      openThreads.forEach(function(t) { countsByAnchor[t.anchorId] = (countsByAnchor[t.anchorId] || 0) + 1; });
+
+      Object.keys(anchorMap).forEach(function(id) {
+        var el = anchorMap[id];
+        var count = countsByAnchor[id] || 0;
+        el.classList.toggle('has-threads', count > 0);
+        var isFocused = Boolean(state.composer && state.composer.anchorId === id);
+        if (!isFocused && state.activeThreadId) {
+          for (var j = 0; j < state.threads.length; j++) {
+            if (state.threads[j].id === state.activeThreadId && state.threads[j].anchorId === id) { isFocused = true; break; }
+          }
+        }
+        el.classList.toggle('is-focused', isFocused);
+        var tools = el.querySelector(':scope > .margin-tools');
+        if (!tools) return;
+        var existing = tools.querySelector('.inline-count-btn');
+        if (existing) existing.remove();
+        if (count > 0) {
+          var badge = document.createElement('button');
+          badge.type = 'button';
+          badge.className = 'inline-count-btn';
+          badge.textContent = String(count);
+          badge.title = count + (count === 1 ? ' open comment' : ' open comments');
+          badge.addEventListener('click', function(ev) {
+            ev.stopPropagation();
+            var first = openThreads.find(function(t) { return t.anchorId === id; });
+            if (first) focusThread(first.id, false);
+          });
+          tools.insertBefore(badge, tools.firstChild);
+        }
+      });
+
+      openThreads.forEach(function(t) {
+        if (t.quote && anchorMap[t.anchorId]) highlightQuoteInElement(anchorMap[t.anchorId], t.quote, t.id);
+      });
+    }
+
+    function scrollToAnchor(anchorId) {
+      var el = anchorMap[anchorId];
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function focusThread(threadId, scrollDoc) {
+      state.activeThreadId = threadId;
+      var found = state.threads.find(function(t) { return t.id === threadId; });
+      if (found) {
+        state.tab = found.resolved ? 'resolved' : 'open';
+        if (scrollDoc) scrollToAnchor(found.anchorId);
+      }
+      setRailOpen(true);
+      renderAll();
+      var card = railBody.querySelector('[data-thread-card="' + threadId + '"]');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function openComposer(anchorId, anchorLabel, quote) {
+      state.composer = { anchorId: anchorId, anchorLabel: anchorLabel, quote: quote || '' };
+      state.activeThreadId = null;
+      state.tab = 'open';
+      setRailOpen(true);
+      renderAll();
+      var ta = document.getElementById('composer-textarea');
+      if (ta) ta.focus();
+    }
+
+    function renderComposerCard() {
+      var c = state.composer;
+      var card = document.createElement('div');
+      card.className = 'thread-card composer';
+
+      var anchor = document.createElement('div');
+      anchor.className = 'thread-anchor';
+      anchor.textContent = c.quote ? ('"' + c.quote + '"') : c.anchorLabel;
+      anchor.addEventListener('click', function() { scrollToAnchor(c.anchorId); });
+      card.appendChild(anchor);
+
+      var head = document.createElement('div');
+      head.className = 'thread-head';
+      var user = document.createElement('div');
+      user.className = 'thread-user';
+      var av = document.createElement('span');
+      av.className = 'ga-avatar sm';
+      av.style.background = state.viewer.color;
+      av.textContent = state.viewer.initial;
+      var meta = document.createElement('div');
+      meta.className = 'thread-user-meta';
+      var nm = document.createElement('span');
+      nm.className = 'thread-name';
+      nm.textContent = state.viewer.name;
+      var sub = document.createElement('span');
+      sub.className = 'thread-sub';
+      sub.textContent = state.viewer.email || 'Google Account';
+      meta.appendChild(nm);
+      meta.appendChild(sub);
+      user.appendChild(av);
+      user.appendChild(meta);
+      head.appendChild(user);
+      card.appendChild(head);
+
+      var nameInput = null;
+      if (!state.viewer.isGoogleAccount) {
+        nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'thread-name-input';
+        nameInput.placeholder = 'Your name (optional)';
+        nameInput.value = state.fallbackAuthor;
+        card.appendChild(nameInput);
+      }
+
+      var ta = document.createElement('textarea');
+      ta.id = 'composer-textarea';
+      ta.className = 'thread-input';
+      ta.placeholder = 'Add a comment… (Cmd/Ctrl + Enter to post)';
+      ta.maxLength = 2000;
+      card.appendChild(ta);
+
+      var footer = document.createElement('div');
+      footer.className = 'composer-footer';
+      var cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'ga-btn-ghost';
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.addEventListener('click', function() { state.composer = null; renderAll(); });
+
+      var postBtn = document.createElement('button');
+      postBtn.type = 'button';
+      postBtn.className = 'ga-btn-primary';
+      postBtn.textContent = 'Comment';
+
+      function submitNew() {
+        var text = ta.value.trim();
+        if (!text) return;
+        if (nameInput) state.fallbackAuthor = nameInput.value.trim();
+        postBtn.disabled = true;
+        postBtn.textContent = 'Posting…';
+        var payload = { anchorId: c.anchorId, anchorLabel: c.anchorLabel, quote: c.quote, text: text, fallbackAuthor: state.fallbackAuthor };
+
+        if (!hasAppsScript()) {
+          state.threads.push({
+            id: 'local_' + Date.now(), anchorId: payload.anchorId, anchorLabel: payload.anchorLabel, quote: payload.quote,
+            authorName: state.fallbackAuthor || state.viewer.name, authorEmail: state.viewer.email,
+            authorInitial: (state.fallbackAuthor || state.viewer.name).charAt(0).toUpperCase(),
+            authorColor: state.viewer.color, text: payload.text, createdAt: new Date().toISOString(), resolved: false, replies: []
+          });
+          state.composer = null;
+          renderAll();
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function(res) {
+            state.viewer = res.viewer || state.viewer;
+            state.threads = res.threads || [];
+            state.composer = null;
+            state.activeThreadId = res.createdId || null;
+            renderAll();
+          })
+          .withFailureHandler(function(err) {
+            postBtn.disabled = false;
+            postBtn.textContent = 'Comment';
+            alert('Could not save comment: ' + (err && err.message ? err.message : err));
+          })
+          .createThread(payload);
+      }
+
+      postBtn.addEventListener('click', submitNew);
+      ta.addEventListener('keydown', function(ev) {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); submitNew(); }
+        else if (ev.key === 'Escape') { state.composer = null; renderAll(); }
+      });
+      footer.appendChild(cancelBtn);
+      footer.appendChild(postBtn);
+      card.appendChild(footer);
+      return card;
+    }
+
+    function renderThreadCard(t) {
+      var card = document.createElement('div');
+      card.className = 'thread-card' + (state.activeThreadId === t.id ? ' active' : '');
+      card.dataset.threadCard = t.id;
+      card.addEventListener('click', function() {
+        if (state.activeThreadId !== t.id) {
+          state.activeThreadId = t.id;
+          syncDocumentMarkers();
+          var all = railBody.querySelectorAll('.thread-card');
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle('active', all[i].dataset.threadCard === t.id);
+        }
+      });
+
+      var anchor = document.createElement('div');
+      anchor.className = 'thread-anchor';
+      anchor.textContent = t.quote ? ('"' + t.quote + '"') : (t.anchorLabel || 'Document');
+      anchor.title = 'Jump to highlighted passage';
+      anchor.addEventListener('click', function(ev) { ev.stopPropagation(); focusThread(t.id, true); });
+      card.appendChild(anchor);
+
+      var head = document.createElement('div');
+      head.className = 'thread-head';
+      var user = document.createElement('div');
+      user.className = 'thread-user';
+      var av = document.createElement('span');
+      av.className = 'ga-avatar sm';
+      av.style.background = t.authorColor || '#4f46e5';
+      av.textContent = t.authorInitial || 'G';
+      var meta = document.createElement('div');
+      meta.className = 'thread-user-meta';
+      var nm = document.createElement('span');
+      nm.className = 'thread-name';
+      nm.textContent = t.authorName || 'Guest';
+      var sub = document.createElement('span');
+      sub.className = 'thread-sub';
+      sub.textContent = (t.authorEmail ? (t.authorEmail + ' · ') : '') + formatTime(t.createdAt);
+      meta.appendChild(nm);
+      meta.appendChild(sub);
+      user.appendChild(av);
+      user.appendChild(meta);
+
+      var actions = document.createElement('div');
+      actions.className = 'thread-actions';
+      var resBtn = document.createElement('button');
+      resBtn.type = 'button';
+      resBtn.className = 'ga-icon-btn resolve';
+      resBtn.textContent = t.resolved ? 'Reopen' : '✓ Resolve';
+      resBtn.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        if (!hasAppsScript()) { t.resolved = !t.resolved; renderAll(); return; }
+        resBtn.disabled = true;
+        google.script.run
+          .withSuccessHandler(function(res) { state.viewer = res.viewer || state.viewer; state.threads = res.threads || []; renderAll(); })
+          .withFailureHandler(function() { resBtn.disabled = false; })
+          .toggleResolveThread(t.id);
+      });
+
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'ga-icon-btn del';
+      delBtn.textContent = '×';
+      delBtn.title = 'Delete thread';
+      delBtn.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        if (!hasAppsScript()) { state.threads = state.threads.filter(function(x) { return x.id !== t.id; }); renderAll(); return; }
+        delBtn.disabled = true;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            state.viewer = res.viewer || state.viewer;
+            state.threads = res.threads || [];
+            if (state.activeThreadId === t.id) state.activeThreadId = null;
+            renderAll();
+          })
+          .withFailureHandler(function() { delBtn.disabled = false; })
+          .deleteThread(t.id);
+      });
+      actions.appendChild(resBtn);
+      actions.appendChild(delBtn);
+      head.appendChild(user);
+      head.appendChild(actions);
+      card.appendChild(head);
+
+      var body = document.createElement('p');
+      body.className = 'thread-text';
+      body.textContent = t.text || '';
+      card.appendChild(body);
+
+      if (t.replies && t.replies.length) {
+        var rList = document.createElement('div');
+        rList.className = 'replies-list';
+        t.replies.forEach(function(r) {
+          var rItem = document.createElement('div');
+          rItem.className = 'reply-item';
+          var rHead = document.createElement('div');
+          rHead.className = 'thread-user';
+          var rAv = document.createElement('span');
+          rAv.className = 'ga-avatar';
+          rAv.style.background = r.authorColor || '#047857';
+          rAv.textContent = r.authorInitial || 'G';
+          var rMeta = document.createElement('div');
+          rMeta.className = 'thread-user-meta';
+          var rNm = document.createElement('span');
+          rNm.className = 'thread-name';
+          rNm.style.fontSize = '12.5px';
+          rNm.textContent = r.authorName || 'Guest';
+          var rSub = document.createElement('span');
+          rSub.className = 'thread-sub';
+          rSub.textContent = (r.authorEmail ? (r.authorEmail + ' · ') : '') + formatTime(r.createdAt);
+          rMeta.appendChild(rNm);
+          rMeta.appendChild(rSub);
+          rHead.appendChild(rAv);
+          rHead.appendChild(rMeta);
+          var rTxt = document.createElement('p');
+          rTxt.className = 'thread-text';
+          rTxt.textContent = r.text || '';
+          rItem.appendChild(rHead);
+          rItem.appendChild(rTxt);
+          rList.appendChild(rItem);
+        });
+        card.appendChild(rList);
+      }
+
+      if (!t.resolved) {
+        var replyRow = document.createElement('div');
+        replyRow.className = 'reply-row';
+        var rInput = document.createElement('input');
+        rInput.type = 'text';
+        rInput.placeholder = 'Reply…';
+        rInput.maxLength = 2000;
+        var rBtn = document.createElement('button');
+        rBtn.type = 'button';
+        rBtn.className = 'ga-btn-primary';
+        rBtn.textContent = 'Reply';
+        function sendReply() {
+          var val = rInput.value.trim();
+          if (!val) return;
+          rBtn.disabled = true;
+          if (!hasAppsScript()) {
+            t.replies = t.replies || [];
+            t.replies.push({
+              id: 'r_' + Date.now(), authorName: state.fallbackAuthor || state.viewer.name,
+              authorEmail: state.viewer.email, authorInitial: state.viewer.initial,
+              authorColor: state.viewer.color, text: val, createdAt: new Date().toISOString()
+            });
+            renderAll();
+            return;
+          }
+          google.script.run
+            .withSuccessHandler(function(res) { state.viewer = res.viewer || state.viewer; state.threads = res.threads || []; renderAll(); })
+            .withFailureHandler(function() { rBtn.disabled = false; })
+            .addReply({ threadId: t.id, text: val, fallbackAuthor: state.fallbackAuthor });
+        }
+        rBtn.addEventListener('click', function(ev) { ev.stopPropagation(); sendReply(); });
+        rInput.addEventListener('keydown', function(ev) { if (ev.key === 'Enter') { ev.preventDefault(); sendReply(); } });
+        replyRow.appendChild(rInput);
+        replyRow.appendChild(rBtn);
+        card.appendChild(replyRow);
+      }
+      return card;
+    }
+
+    function renderRail() {
+      var openList = state.threads.filter(function(t) { return !t.resolved; });
+      var resolvedList = state.threads.filter(function(t) { return t.resolved; });
+      openCountEl.textContent = String(openList.length);
+      tabOpen.textContent = 'Open (' + openList.length + ')';
+      tabResolved.textContent = 'Resolved (' + resolvedList.length + ')';
+      tabOpen.classList.toggle('active', state.tab === 'open');
+      tabResolved.classList.toggle('active', state.tab === 'resolved');
+      railBody.innerHTML = '';
+
+      if (state.composer && state.tab === 'open') railBody.appendChild(renderComposerCard());
+      var list = state.tab === 'open' ? openList : resolvedList;
+      if (!list.length && !state.composer) {
+        var empty = document.createElement('div');
+        empty.className = 'rail-empty';
+        empty.innerHTML = state.tab === 'open'
+          ? '<strong>No open comments yet.</strong><br/>Highlight any text, hover any block and click <strong>+</strong>, or toggle <strong>Comment Mode</strong>.'
+          : 'No resolved comments yet.';
+        railBody.appendChild(empty);
+        return;
+      }
+      list.slice().reverse().forEach(function(t) { railBody.appendChild(renderThreadCard(t)); });
+    }
+
+    function renderAll() {
+      renderViewer();
+      syncDocumentMarkers();
+      renderRail();
+    }
+
+    function hideSelectionPop() {
+      selPop.style.display = 'none';
+      state.pendingSelection = null;
+    }
+
+    function handleSelectionChange() {
+      var sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) { hideSelectionPop(); return; }
+      var text = sel.toString().trim();
+      if (text.length < 2) { hideSelectionPop(); return; }
+      var range = sel.getRangeAt(0);
+      var container = range.commonAncestorContainer;
+      var el = container.nodeType === 1 ? container : container.parentElement;
+      if (!el || !pageEl.contains(el)) { hideSelectionPop(); return; }
+      var anchorEl = el.closest('.commentable');
+      if (!anchorEl) { hideSelectionPop(); return; }
+      var rect = range.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) { hideSelectionPop(); return; }
+      state.pendingSelection = { anchorId: anchorEl.dataset.anchorId, anchorLabel: snippetFor(anchorEl), quote: text.slice(0, 240) };
+      selPop.style.top = Math.max(60, rect.top - 40) + 'px';
+      selPop.style.left = Math.min(window.innerWidth - 190, Math.max(12, rect.left + rect.width / 2 - 85)) + 'px';
+      selPop.style.display = 'inline-flex';
+    }
+
+    selPop.addEventListener('mousedown', function(ev) { ev.preventDefault(); });
+    selPop.addEventListener('click', function() {
+      if (!state.pendingSelection) return;
+      var p = state.pendingSelection;
+      hideSelectionPop();
+      var sel = window.getSelection();
+      if (sel) sel.removeAllRanges();
+      openComposer(p.anchorId, p.anchorLabel, p.quote);
+    });
+    document.addEventListener('mouseup', function() { setTimeout(handleSelectionChange, 10); });
+    document.addEventListener('keyup', function(ev) { if (ev.key === 'Escape') { setCommentMode(false); hideSelectionPop(); } });
+    document.addEventListener('keydown', function(ev) {
+      if ((ev.metaKey || ev.ctrlKey) && ev.altKey && (ev.key === 'm' || ev.key === 'M') && state.pendingSelection) {
+        ev.preventDefault();
+        var p = state.pendingSelection;
+        hideSelectionPop();
+        openComposer(p.anchorId, p.anchorLabel, p.quote);
+      }
+    });
+    btnCommentMode.addEventListener('click', function() { setCommentMode(!state.commentMode); });
+    btnToggleRail.addEventListener('click', function() { setRailOpen(!document.body.classList.contains('rail-open')); });
+    btnCloseRail.addEventListener('click', function() { setRailOpen(false); });
+    tabOpen.addEventListener('click', function() { state.tab = 'open'; renderRail(); });
+    tabResolved.addEventListener('click', function() { state.tab = 'resolved'; renderRail(); });
+
+    initAnchors();
+    renderAll();
+
+    if (hasAppsScript()) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          state.viewer = res.viewer || state.viewer;
+          state.threads = res.threads || [];
+          if (state.threads.some(function(t) { return !t.resolved; }) && window.innerWidth >= 1180) setRailOpen(true);
+          renderAll();
+        })
+        .withFailureHandler(function() { renderAll(); })
+        .getInitialState();
+    }
+  })();
+</script>
