@@ -55,6 +55,33 @@
     padding: 1px 7px; font-size: 11.5px; font-weight: 700;
   }
   .ga-tool-btn.active .ga-tool-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+  .presence-wrap { position: relative; display: inline-flex; align-items: center; }
+  .presence-btn {
+    display: inline-flex; align-items: center; gap: 7px; background: #ffffff; color: #0f172a;
+    border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 10px 4px 6px;
+    font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .presence-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .presence-dot { width: 7px; height: 7px; border-radius: 999px; background: #10b981; flex-shrink: 0; }
+  .presence-stack { display: inline-flex; align-items: center; }
+  .presence-stack .ga-avatar { width: 22px; height: 22px; font-size: 11px; border: 2px solid #ffffff; margin-left: -6px; }
+  .presence-stack .ga-avatar:first-child { margin-left: 0; }
+  .presence-pop {
+    position: absolute; top: calc(100% + 6px); right: 0; width: 268px; background: #ffffff;
+    border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    padding: 10px; z-index: 65; display: none;
+  }
+  .presence-pop.open { display: block; }
+  .presence-pop-head {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    color: #64748b; padding: 2px 4px 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 6px;
+  }
+  .presence-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+  .presence-row { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 8px; }
+  .presence-row-meta { min-width: 0; flex: 1; line-height: 1.25; }
+  .presence-row-name { font-size: 13px; font-weight: 600; color: #0f172a; display: flex; align-items: center; gap: 5px; }
+  .presence-you { font-size: 10.5px; font-weight: 700; color: #4f46e5; background: #eef2ff; padding: 1px 6px; border-radius: 999px; }
+  .presence-row-email { font-size: 11.5px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
 
   .commentable { position: relative; border-radius: 8px; transition: background 0.15s ease, box-shadow 0.15s ease; }
   body.comment-mode .commentable { cursor: crosshair; }
@@ -201,6 +228,17 @@
     <span class="topbar-hint">Highlight any text or click <strong>+</strong> on any block to comment</span>
   </div>
   <div class="topbar-right">
+    <div class="presence-wrap" id="presence-wrap">
+      <button type="button" class="presence-btn" id="btn-presence" title="See who is viewing right now">
+        <span class="presence-stack" id="presence-stack"></span>
+        <span class="presence-dot" aria-hidden="true"></span>
+        <span id="presence-label">1 viewing</span>
+      </button>
+      <div class="presence-pop" id="presence-pop" role="dialog" aria-label="Active viewers">
+        <div class="presence-pop-head" id="presence-pop-head">Currently viewing (1)</div>
+        <div class="presence-list" id="presence-list"></div>
+      </div>
+    </div>
     <button type="button" class="ga-tool-btn" id="btn-download-pdf" title="Save a clean print-formatted PDF">Download PDF</button>
     <button type="button" class="ga-tool-btn" id="btn-comment-mode" title="Click anywhere on the page to leave a comment">+ Comment Mode</button>
     <button type="button" class="ga-tool-btn" id="btn-toggle-rail">
@@ -228,6 +266,12 @@
     var pageEl = document.getElementById('doc-page') || document.querySelector('main') || document.querySelector('article') || document.body;
     var railBody = document.getElementById('rail-body');
     var btnDownloadPdf = document.getElementById('btn-download-pdf');
+    var btnPresence = document.getElementById('btn-presence');
+    var presenceStack = document.getElementById('presence-stack');
+    var presenceLabel = document.getElementById('presence-label');
+    var presencePop = document.getElementById('presence-pop');
+    var presencePopHead = document.getElementById('presence-pop-head');
+    var presenceList = document.getElementById('presence-list');
     var btnCommentMode = document.getElementById('btn-comment-mode');
     var btnToggleRail = document.getElementById('btn-toggle-rail');
     var btnCloseRail = document.getElementById('btn-close-rail');
@@ -238,8 +282,10 @@
     var viewerAvatar = document.getElementById('viewer-avatar');
     var viewerLabel = document.getElementById('viewer-label');
 
+    var sessionId = 's_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
     var state = {
       viewer: { email: '', name: 'Guest', initial: 'G', color: '#4f46e5', isGoogleAccount: false },
+      viewers: [],
       threads: [],
       tab: 'open',
       activeThreadId: null,
@@ -339,6 +385,67 @@
       } else {
         viewerLabel.textContent = 'Preview Mode';
       }
+      renderPresence();
+    }
+
+    function renderPresence() {
+      if (!presenceStack || !presenceLabel || !presenceList) return;
+      var list = (state.viewers && state.viewers.length) ? state.viewers : [{
+        key: state.viewer.email || sessionId, name: state.viewer.name,
+        email: state.viewer.email, initial: state.viewer.initial, color: state.viewer.color
+      }];
+      var myKey = state.viewer.email || sessionId;
+      presenceLabel.textContent = list.length + ' viewing';
+      presencePopHead.textContent = 'Currently viewing (' + list.length + ')';
+
+      presenceStack.innerHTML = '';
+      list.slice(0, 4).forEach(function(u) {
+        var av = document.createElement('span');
+        av.className = 'ga-avatar';
+        av.style.background = u.color || '#4f46e5';
+        av.textContent = u.initial || 'G';
+        av.title = u.email ? (u.name + ' (' + u.email + ')') : (u.name || 'Guest');
+        presenceStack.appendChild(av);
+      });
+      if (list.length > 4) {
+        var more = document.createElement('span');
+        more.className = 'ga-avatar';
+        more.style.background = '#475569';
+        more.textContent = '+' + (list.length - 4);
+        presenceStack.appendChild(more);
+      }
+
+      presenceList.innerHTML = '';
+      list.forEach(function(u) {
+        var row = document.createElement('div');
+        row.className = 'presence-row';
+        var av = document.createElement('span');
+        av.className = 'ga-avatar sm';
+        av.style.background = u.color || '#4f46e5';
+        av.textContent = u.initial || 'G';
+        var meta = document.createElement('div');
+        meta.className = 'presence-row-meta';
+        var nameEl = document.createElement('div');
+        nameEl.className = 'presence-row-name';
+        nameEl.textContent = u.name || 'Guest';
+        if (u.key === myKey || (state.viewer.email && u.email === state.viewer.email)) {
+          var you = document.createElement('span');
+          you.className = 'presence-you';
+          you.textContent = 'You';
+          nameEl.appendChild(you);
+        }
+        var emailEl = document.createElement('span');
+        emailEl.className = 'presence-row-email';
+        emailEl.textContent = u.email || 'Viewing now';
+        meta.appendChild(nameEl);
+        meta.appendChild(emailEl);
+        var dot = document.createElement('span');
+        dot.className = 'presence-dot';
+        row.appendChild(av);
+        row.appendChild(meta);
+        row.appendChild(dot);
+        presenceList.appendChild(row);
+      });
     }
 
     function clearInlineHighlights() {
@@ -796,6 +903,10 @@
       }
     });
     if (btnDownloadPdf) { btnDownloadPdf.addEventListener('click', function() { window.print(); }); }
+    if (btnPresence && presencePop) {
+      btnPresence.addEventListener('click', function(ev) { ev.stopPropagation(); presencePop.classList.toggle('open'); });
+      document.addEventListener('click', function(ev) { if (!ev.target.closest('#presence-wrap')) presencePop.classList.remove('open'); });
+    }
     btnCommentMode.addEventListener('click', function() { setCommentMode(!state.commentMode); });
     btnToggleRail.addEventListener('click', function() { setRailOpen(!document.body.classList.contains('rail-open')); });
     btnCloseRail.addEventListener('click', function() { setRailOpen(false); });
@@ -805,16 +916,37 @@
     initAnchors();
     renderAll();
 
+    function sendHeartbeat() {
+      if (!hasAppsScript() || document.visibilityState === 'hidden') return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res) return;
+          state.viewer = res.viewer || state.viewer;
+          if (res.viewers) state.viewers = res.viewers;
+          renderViewer();
+        })
+        .heartbeat(sessionId);
+    }
+
     if (hasAppsScript()) {
       google.script.run
         .withSuccessHandler(function(res) {
           state.viewer = res.viewer || state.viewer;
           state.threads = res.threads || [];
+          state.viewers = res.viewers || [];
           if (state.threads.some(function(t) { return !t.resolved; }) && window.innerWidth >= 1180) setRailOpen(true);
           renderAll();
         })
         .withFailureHandler(function() { renderAll(); })
-        .getInitialState();
+        .getInitialState(sessionId);
+
+      setInterval(sendHeartbeat, 15000);
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') sendHeartbeat();
+      });
+      window.addEventListener('pagehide', function() {
+        try { google.script.run.leavePresence(sessionId); } catch (e) {}
+      });
     }
   })();
 </script>

@@ -1,5 +1,7 @@
 var ARTIFACT_TITLE = 'Google Artifact';
 var THREADS_KEY = 'ARTIFACT_THREADS_V1';
+var PRESENCE_KEY = 'ARTIFACT_PRESENCE_V1';
+var PRESENCE_TTL_MS = 45000;
 var AVATAR_COLORS = ['#4f46e5', '#047857', '#0369a1', '#b45309', '#be185d', '#6d28d9', '#0f766e'];
 
 function doGet(e) {
@@ -73,10 +75,58 @@ function _saveThreads_(threads) {
   PropertiesService.getScriptProperties().setProperty(THREADS_KEY, JSON.stringify(threads));
 }
 
-function getInitialState() {
+function _touchPresence_(viewer, sessionId, removeOnly) {
+  var now = Date.now();
+  var key = viewer.email || String(sessionId || 'anon');
+  var cache = CacheService.getScriptCache();
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(3000); } catch (e) { return []; }
+  try {
+    var raw = cache.get(PRESENCE_KEY);
+    var map = {};
+    if (raw) { try { map = JSON.parse(raw) || {}; } catch (err) { map = {}; } }
+    var pruned = {};
+    Object.keys(map).forEach(function(k) {
+      if (map[k] && (now - (map[k].lastSeen || 0)) <= PRESENCE_TTL_MS) pruned[k] = map[k];
+    });
+    if (removeOnly) {
+      delete pruned[key];
+    } else {
+      pruned[key] = {
+        key: key, name: viewer.name, email: viewer.email,
+        initial: viewer.initial, color: viewer.color, lastSeen: now
+      };
+    }
+    cache.put(PRESENCE_KEY, JSON.stringify(pruned), 120);
+    return Object.keys(pruned)
+      .map(function(k) { return pruned[k]; })
+      .sort(function(a, b) {
+        if (a.key === key) return -1;
+        if (b.key === key) return 1;
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function heartbeat(sessionId) {
+  var viewer = _getViewer_('');
+  return { viewer: viewer, viewers: _touchPresence_(viewer, sessionId, false) };
+}
+
+function leavePresence(sessionId) {
+  var viewer = _getViewer_('');
+  _touchPresence_(viewer, sessionId, true);
+  return true;
+}
+
+function getInitialState(sessionId) {
+  var viewer = _getViewer_('');
   return {
-    viewer: _getViewer_(''),
-    threads: _readThreads_()
+    viewer: viewer,
+    threads: _readThreads_(),
+    viewers: _touchPresence_(viewer, sessionId, false)
   };
 }
 
