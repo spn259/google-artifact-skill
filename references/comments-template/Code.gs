@@ -32,10 +32,15 @@ function doPost(e) {
   var props = PropertiesService.getScriptProperties();
   if (body.action === 'set_config') {
     if (typeof body.geminiApiKey === 'string') props.setProperty('GEMINI_API_KEY', body.geminiApiKey.trim());
+    if (typeof body.openaiApiKey === 'string') props.setProperty('OPENAI_API_KEY', body.openaiApiKey.trim());
     if (typeof body.neonEmbedUrl === 'string') props.setProperty('NEON_EMBED_URL', body.neonEmbedUrl.trim());
     if (typeof body.geminiModel === 'string') props.setProperty('GEMINI_MODEL', body.geminiModel.trim());
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, hasGemini: Boolean(props.getProperty('GEMINI_API_KEY')) }))
-      .setMimeType(ContentService.MimeType.JSON);
+    if (typeof body.voicePopoutUrl === 'string') props.setProperty('VOICE_POPOUT_URL', body.voicePopoutUrl.trim());
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: true,
+      hasGemini: Boolean(props.getProperty('GEMINI_API_KEY')),
+      hasOpenAI: Boolean(props.getProperty('OPENAI_API_KEY'))
+    })).setMimeType(ContentService.MimeType.JSON);
   }
   return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'unknown action' }))
     .setMimeType(ContentService.MimeType.JSON);
@@ -107,8 +112,10 @@ function _getConfig_() {
   var props = PropertiesService.getScriptProperties();
   return {
     neonEmbedUrl: props.getProperty('NEON_EMBED_URL') || '',
+    voicePopoutUrl: props.getProperty('VOICE_POPOUT_URL') || 'https://spn259.github.io/google-artifact-skill/voice.html',
+    openaiKey: props.getProperty('OPENAI_API_KEY') || '',
     geminiKey: props.getProperty('GEMINI_API_KEY') || '',
-    geminiModel: props.getProperty('GEMINI_MODEL') || 'gemini-3.8-flash',
+    geminiModel: props.getProperty('GEMINI_MODEL') || 'gemini-4-neon',
     geminiTtsModel: props.getProperty('GEMINI_TTS_MODEL') || 'gemini-3.8-flash-lite-tts'
   };
 }

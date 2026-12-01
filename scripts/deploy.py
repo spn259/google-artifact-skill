@@ -128,6 +128,9 @@ def main():
                     help="fetch inline comments JSON from the deployed artifact (?format=json) and exit")
     ap.add_argument("--set-gemini-key", action="store_true",
                     help="push $GEMINI_API_KEY into Script Properties via authenticated POST (never written to source)")
+    ap.add_argument("--set-openai-key", action="store_true",
+                    help="push $OPENAI_API_KEY / $OPENAI_TOKEN (or --env-file) into Script Properties for GPT Live Voice")
+    ap.add_argument("--env-file", default="", help="optional .env file to read OPENAI_API_KEY / OPENAI_TOKEN / GEMINI_API_KEY from")
     args = ap.parse_args()
 
     build = Path(args.dir).expanduser().resolve()
@@ -135,23 +138,39 @@ def main():
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
     script_id = args.script_id or state.get("scriptId")
 
-    if args.set_gemini_key:
+    if args.set_gemini_key or args.set_openai_key:
         url = state.get("url")
         if not url:
             fail("no url in state — deploy once first")
-        gkey = os.environ.get("GEMINI_API_KEY", "").strip()
-        if not gkey:
-            fail("GEMINI_API_KEY env var is not set")
-        payload = json.dumps({"action": "set_config", "geminiApiKey": gkey}).encode()
+        env_vals = dict(os.environ)
+        if args.env_file:
+            for line in Path(args.env_file).expanduser().read_text().splitlines():
+                s = line.strip()
+                if s.startswith("export "):
+                    s = s[7:].strip()
+                if s and not s.startswith("#") and "=" in s:
+                    k, v = s.split("=", 1)
+                    env_vals[k.strip()] = v.strip().strip('"').strip("'")
+        body = {"action": "set_config"}
+        if args.set_gemini_key:
+            gkey = env_vals.get("GEMINI_API_KEY", "").strip()
+            if not gkey:
+                fail("GEMINI_API_KEY not found")
+            body["geminiApiKey"] = gkey
+        if args.set_openai_key:
+            okey = (env_vals.get("OPENAI_API_KEY") or env_vals.get("OPENAI_TOKEN") or "").strip()
+            if not okey:
+                fail("OPENAI_API_KEY / OPENAI_TOKEN not found")
+            body["openaiApiKey"] = okey
         req = urllib.request.Request(
-            url, data=payload, method="POST",
+            url, data=json.dumps(body).encode(), method="POST",
             headers={"authorization": "Bearer " + token(), "content-type": "application/json"},
         )
         try:
             with urllib.request.urlopen(req) as resp:
                 print(resp.read().decode("utf-8", errors="ignore"))
         except urllib.error.HTTPError as e:
-            fail(f"set_gemini_key failed (HTTP {e.code})", e.read().decode("utf-8", errors="ignore"))
+            fail(f"set_config failed (HTTP {e.code})", e.read().decode("utf-8", errors="ignore"))
         return
 
     if args.read_comments:

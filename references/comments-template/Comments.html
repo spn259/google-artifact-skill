@@ -428,15 +428,14 @@
   </div>
   <div id="ask-body-wrap" style="display:flex; flex-direction:column; flex:1; min-height:0;">
     <div class="voice-banner" id="voice-banner">
-      <span id="voice-status">Gemini Voice Ready</span>
-      <button type="button" class="voice-live-btn" id="btn-voice-loop">🎙️ Start Voice Chat</button>
+      <span id="voice-status">GPT Live Voice + Neon Q&amp;A</span>
+      <button type="button" class="voice-live-btn" id="btn-voice-loop">🎙️ GPT Live Voice</button>
     </div>
     <div class="ask-messages" id="ask-messages">
-      <div class="ask-msg bot">Ask me anything about this doc — type below or tap <strong>Start Voice Chat</strong> for a live hands-free voice conversation.</div>
+      <div class="ask-msg bot">Ask me anything about this doc in text (powered by <strong>Gemini 4 Neon</strong>), or tap <strong>🎙️ GPT Live Voice</strong> to launch a real-time speech-to-speech call with this doc pre-loaded.</div>
     </div>
     <div class="ask-input-row">
-      <button type="button" class="mic-btn" id="btn-mic" title="Push to talk once">🎙️</button>
-      <input type="text" id="ask-input" placeholder="Ask a question…" maxlength="500" />
+      <input type="text" id="ask-input" placeholder="Ask a question about this doc…" maxlength="500" />
       <button type="button" class="ga-btn-primary" id="btn-ask-send">Ask</button>
     </div>
   </div>
@@ -1357,6 +1356,83 @@
       } catch (e) {}
     }
 
+    function launchGptLiveVoice() {
+      var oaiKey = state.config && state.config.openaiKey;
+      var popUrl = (state.config && state.config.voicePopoutUrl) || 'https://spn259.github.io/google-artifact-skill/voice.html';
+      if (!oaiKey) {
+        appendAskMsg('bot', 'OpenAI Realtime key not configured yet. Run deploy.py --set-openai-key to enable GPT Live Voice.');
+        return;
+      }
+
+      // Open popout synchronously inside click handler so popup blockers allow it
+      var popup = window.open(popUrl, 'gpt_live_voice', 'width=440,height=640,resizable=yes,scrollbars=yes');
+      if (!popup) {
+        appendAskMsg('bot', 'Popup was blocked by your browser — please allow popups for this page and try again.');
+        return;
+      }
+
+      setVoiceStatus('Starting GPT Live Voice…', true);
+      var openComments = state.threads.filter(function(t) { return !t.resolved; })
+        .map(function(t) { return '- ' + t.authorName + ': ' + t.text; }).join('\n');
+      var instructions = 'You are a sharp, candid AI co-author in a live voice conversation about this document. ' +
+        'Speak naturally, concisely (2-3 sentences at a time), and conversationally. ' +
+        'Ground technical claims in the document, and if asked broader context (like whether something is SOTA), give an honest engineering perspective.\n\n' +
+        'DOCUMENT:\n' + getDocPlainText() + (openComments ? ('\n\nOPEN REVIEWER COMMENTS:\n' + openComments) : '');
+
+      var ephemeralReady = null;
+      var popoutReady = false;
+      function trySendInit() {
+        if (ephemeralReady && popoutReady && popup && !popup.closed) {
+          popup.postMessage({
+            type: 'INIT_VOICE',
+            ephemeralKey: ephemeralReady,
+            title: document.title || 'Google Artifact'
+          }, '*');
+          setVoiceStatus('Live Voice Open', true);
+        }
+      }
+
+      function onMsg(ev) {
+        if (ev.data && ev.data.type === 'VOICE_READY') {
+          popoutReady = true;
+          trySendInit();
+        }
+      }
+      window.addEventListener('message', onMsg);
+
+      fetch('https://api.openai.com/v1/realtime/client_secrets', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + oaiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          session: {
+            type: 'realtime',
+            model: 'gpt-realtime',
+            instructions: instructions,
+            audio: {
+              input: { transcription: { model: 'gpt-4o-mini-transcribe' } },
+              output: { voice: 'marin' }
+            }
+          }
+        })
+      })
+        .then(function(r) { return r.ok ? r.json() : r.text().then(function(t) { throw new Error('HTTP ' + r.status + ': ' + t.slice(0, 140)); }); })
+        .then(function(data) {
+          ephemeralReady = data && data.value;
+          if (!ephemeralReady) throw new Error('No ephemeral token returned');
+          trySendInit();
+          // Also retry once after 600ms in case popout loaded before listener
+          setTimeout(function() { popoutReady = true; trySendInit(); }, 600);
+        })
+        .catch(function(err) {
+          setVoiceStatus('Voice error', false);
+          appendAskMsg('bot', 'Could not start GPT Live Voice: ' + (err && err.message ? err.message : err));
+          try { popup.close(); } catch (e) {}
+        });
+    }
+
     function sendAskQuestion(q) {
       var question = String(q || askInput.value || '').trim();
       if (!question) return;
@@ -1364,44 +1440,50 @@
       appendAskMsg('user', question);
       btnAskSend.disabled = true;
       var thinkingEl = appendAskMsg('bot', 'Thinking…');
-      setVoiceStatus('Thinking…', voiceLoopActive);
+      setVoiceStatus('Thinking…', true);
 
       var key = state.config && state.config.geminiKey;
-      var model = (state.config && state.config.geminiModel) || 'gemini-3.8-flash';
+      var model = (state.config && state.config.geminiModel) || 'gemini-4-neon';
 
       function finishAnswer(ans) {
         btnAskSend.disabled = false;
         thinkingEl.textContent = ans;
         askMessages.scrollTop = askMessages.scrollHeight;
-        speakWithGeminiOrBrowser(ans, function() {
-          if (voiceLoopActive) {
-            startListeningOnce();
-          } else {
-            setVoiceStatus(key ? 'Gemini 3.8 Voice Ready' : 'Ready', false);
-          }
-        });
+        setVoiceStatus('GPT Live Voice + Neon Q&A', false);
+        if (state.ttsEnabled) {
+          speakWithGeminiOrBrowser(ans, function() {
+            setVoiceStatus('GPT Live Voice + Neon Q&A', false);
+          });
+        }
       }
 
       if (key) {
         var openComments = state.threads.filter(function(t) { return !t.resolved; })
           .map(function(t) { return '- ' + t.authorName + ': ' + t.text; }).join('\n');
-        var sysText = 'You are a sharp, candid AI co-author discussing this document in a live conversation. ' +
-          'Answer directly and honestly (2-4 crisp spoken sentences, no markdown bullets unless asked). ' +
+        var sysText = 'You are a sharp, candid AI co-author discussing this document. ' +
+          'Answer directly and honestly (2-4 crisp sentences). ' +
           'Ground technical claims in the document, and if asked broader context (like whether something is SOTA), give a thoughtful, accurate engineering perspective.\n\n' +
           'DOCUMENT:\n' + getDocPlainText() + (openComments ? ('\n\nOPEN COMMENTS:\n' + openComments) : '');
 
         askHistory.push({ role: 'user', parts: [{ text: question }] });
         if (askHistory.length > 12) askHistory = askHistory.slice(-12);
 
-        fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: sysText }] },
-            contents: askHistory
-          })
-        })
-          .then(function(r) { return r.ok ? r.json() : r.text().then(function(t) { throw new Error('HTTP ' + r.status + ': ' + t.slice(0, 120)); }); })
+        function callGemini(targetModel) {
+          return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(targetModel) + ':generateContent', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sysText }] },
+              contents: askHistory
+            })
+          }).then(function(r) {
+            if (!r.ok) return r.text().then(function(t) { throw new Error('HTTP ' + r.status + ': ' + t.slice(0, 120)); });
+            return r.json();
+          });
+        }
+
+        callGemini(model)
+          .catch(function() { return callGemini('gemini-3.8-flash'); })
           .then(function(data) {
             var part = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
               data.candidates[0].content.parts && data.candidates[0].content.parts[0];
@@ -1416,7 +1498,7 @@
       }
 
       if (!hasAppsScript()) {
-        finishAnswer('Preview mode: deploy with --set-gemini-key to enable live Gemini 3.8 Flash Q&A.');
+        finishAnswer('Preview mode: deploy with --set-gemini-key to enable live Q&A.');
         return;
       }
       google.script.run
@@ -1430,42 +1512,8 @@
     }
 
     function initVoiceMic() {
-      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        btnMic.title = 'Voice input not supported in this browser';
-        btnMic.style.opacity = '0.5';
-        if (btnVoiceLoop) { btnVoiceLoop.disabled = true; btnVoiceLoop.textContent = 'Mic unavailable'; }
-        return;
-      }
-      speechRec = new SR();
-      speechRec.lang = 'en-US';
-      speechRec.interimResults = false;
-      speechRec.onstart = function() { btnMic.classList.add('listening'); };
-      speechRec.onend = function() { btnMic.classList.remove('listening'); };
-      speechRec.onerror = function() {
-        btnMic.classList.remove('listening');
-        if (voiceLoopActive) setVoiceStatus('Mic paused — tap mic to resume', false);
-      };
-      speechRec.onresult = function(ev) {
-        var transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
-        if (transcript) sendAskQuestion(transcript);
-      };
-      btnMic.addEventListener('click', function() { startListeningOnce(); });
       if (btnVoiceLoop) {
-        btnVoiceLoop.addEventListener('click', function() {
-          voiceLoopActive = !voiceLoopActive;
-          btnVoiceLoop.classList.toggle('active', voiceLoopActive);
-          btnVoiceLoop.textContent = voiceLoopActive ? '■ Stop Voice Chat' : '🎙️ Start Voice Chat';
-          if (voiceLoopActive) {
-            state.ttsEnabled = true;
-            btnTtsToggle.textContent = '🔊 Voice: On';
-            startListeningOnce();
-          } else {
-            stopAudio();
-            try { speechRec.stop(); } catch (e) {}
-            setVoiceStatus((state.config && state.config.geminiKey) ? 'Gemini 3.8 Voice Ready' : 'Ready', false);
-          }
-        });
+        btnVoiceLoop.addEventListener('click', launchGptLiveVoice);
       }
     }
 
