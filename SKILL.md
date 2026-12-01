@@ -91,7 +91,14 @@ Drop-in template files live in `references/comments-template/`:
    ```html
    <?!= include('Comments') ?>
    ```
-   `Comments.html` automatically injects the top bar (Google account pill, live **Viewing** avatar stack + dropdown backed by `CacheService` 15s heartbeats, **Download PDF** button with clean `@media print` CSS that hides the chrome/comments/highlights and avoids awkward page breaks, **+ Comment Mode**, and **Comments** rail).
+   `Comments.html` automatically injects the full collaborative top bar and drawers (all **zero-consent** — no `UrlFetchApp`/`GmailApp`/`DocumentApp`/`ScriptApp` calls so the web app loads instantly without an Apps Script authorization screen):
+   - **Google Account pill** + **Live Viewing** avatar stack & dropdown (`CacheService` 15s heartbeats)
+   - **Audience Lens switcher** (`Executive | Engineer | Deep Dive`) — auto-appears whenever `[data-lens]` blocks exist in `Index.html`
+   - **Sign-off / Approvals** (`✓ Approve` / `Request edits` + optional note, stamped with Google Workspace email)
+   - **Revision Diff toggle** (`Diff (N)`) — automatically snapshots each deploy and highlights changed blocks with inline previous wording
+   - **🎙️ Ask / Voice Q&A drawer** — push-to-talk Web Speech API + spoken TTS + extractive Q&A (or live Neon voice iframe when `NEON_EMBED_URL` is set in Script Properties)
+   - **Export ▾** (`Download PDF` with print-clean `@media print` CSS, `Export to Google Doc` `.doc` download, `Copy Markdown`)
+   - **Inline Comments** with yellow highlights, `?thread=<id>` deep-link copy, and `@agent` redline suggestion cards.
 4. Deploy with `--access DOMAIN` (now the default in `scripts/deploy.py`) so `Session.getActiveUser().getEmail()` automatically stamps every comment, reply, and resolve action with the viewer's Workspace email and avatar — zero OAuth consent prompts.
 
 To read comments users left on a deployed artifact:

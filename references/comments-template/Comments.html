@@ -1,5 +1,5 @@
 <style>
-  body { padding-top: 52px; }
+  body { padding-top: 56px; }
   body.rail-open main,
   body.rail-open .page {
     margin-right: 372px;
@@ -11,78 +11,145 @@
   }
   .doc-topbar {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; left: 0; right: 0;
     z-index: 40;
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid #e2e8f0;
-    padding: 9px 20px;
+    padding: 8px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
-  .topbar-left { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #334155; min-width: 0; }
-  .topbar-hint { color: #64748b; font-size: 12.5px; }
-  @media (max-width: 720px) { .topbar-hint { display: none; } }
-  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .topbar-left { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; min-width: 0; flex-wrap: wrap; }
+  .topbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .account-pill {
-    display: inline-flex; align-items: center; gap: 7px;
+    display: inline-flex; align-items: center; gap: 6px;
     background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px;
-    padding: 3px 10px 3px 4px; font-size: 12.5px; color: #334155; max-width: 260px;
+    padding: 3px 9px 3px 4px; font-size: 12px; color: #334155; max-width: 210px;
   }
   .account-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ga-avatar {
     width: 22px; height: 22px; border-radius: 999px; color: #ffffff;
-    font-size: 11.5px; font-weight: 700; display: inline-flex;
+    font-size: 11px; font-weight: 700; display: inline-flex;
     align-items: center; justify-content: center; flex-shrink: 0;
   }
   .ga-avatar.sm { width: 26px; height: 26px; font-size: 12px; }
+
+  /* Audience Lens Switcher */
+  .lens-switch {
+    display: none;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .lens-switch.visible { display: inline-flex; }
+  .lens-btn {
+    border: none; background: transparent; color: #475569;
+    font-family: inherit; font-size: 11.5px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .lens-btn.active {
+    background: #ffffff; color: #0f172a;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+  [data-lens].lens-hidden { display: none !important; }
+
   .ga-tool-btn {
-    display: inline-flex; align-items: center; gap: 6px;
+    display: inline-flex; align-items: center; gap: 5px;
     background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0;
-    border-radius: 8px; padding: 6px 11px; font-family: inherit;
-    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    border-radius: 8px; padding: 5px 10px; font-family: inherit;
+    font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .ga-tool-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
   .ga-tool-btn.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+  .ga-tool-btn.approved-pill { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .ga-tool-btn.changes-pill { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
   .ga-tool-count {
     background: #eef2ff; color: #4f46e5; border-radius: 999px;
-    padding: 1px 7px; font-size: 11.5px; font-weight: 700;
+    padding: 1px 6px; font-size: 11px; font-weight: 700;
   }
   .ga-tool-btn.active .ga-tool-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
-  .presence-wrap { position: relative; display: inline-flex; align-items: center; }
+
+  /* Popovers (Presence, Approvals, Export) */
+  .ga-pop-wrap { position: relative; display: inline-flex; align-items: center; }
+  .ga-pop {
+    position: absolute; top: calc(100% + 6px); right: 0;
+    min-width: 240px; max-width: 310px; background: #ffffff;
+    border: 1px solid #e2e8f0; border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    padding: 10px; z-index: 65; display: none;
+  }
+  .ga-pop.open { display: block; }
+  .ga-pop-head {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    color: #64748b; padding: 2px 4px 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px;
+  }
+  .ga-menu-item {
+    width: 100%; text-align: left; background: transparent; border: none;
+    border-radius: 8px; padding: 8px 10px; font-family: inherit;
+    font-size: 12.5px; font-weight: 600; color: #0f172a; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ga-menu-item:hover { background: #f8fafc; }
+  .ga-menu-sub { font-size: 11px; font-weight: 500; color: #64748b; }
+
+  /* Live Presence */
   .presence-btn {
-    display: inline-flex; align-items: center; gap: 7px; background: #ffffff; color: #0f172a;
-    border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 10px 4px 6px;
-    font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; background: #ffffff; color: #0f172a;
+    border: 1px solid #e2e8f0; border-radius: 999px; padding: 3px 9px 3px 5px;
+    font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .presence-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
   .presence-dot { width: 7px; height: 7px; border-radius: 999px; background: #10b981; flex-shrink: 0; }
   .presence-stack { display: inline-flex; align-items: center; }
-  .presence-stack .ga-avatar { width: 22px; height: 22px; font-size: 11px; border: 2px solid #ffffff; margin-left: -6px; }
+  .presence-stack .ga-avatar { width: 20px; height: 20px; font-size: 10px; border: 2px solid #ffffff; margin-left: -6px; }
   .presence-stack .ga-avatar:first-child { margin-left: 0; }
-  .presence-pop {
-    position: absolute; top: calc(100% + 6px); right: 0; width: 268px; background: #ffffff;
-    border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
-    padding: 10px; z-index: 65; display: none;
-  }
-  .presence-pop.open { display: block; }
-  .presence-pop-head {
-    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-    color: #64748b; padding: 2px 4px 8px; border-bottom: 1px solid #e2e8f0; margin-bottom: 6px;
-  }
   .presence-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
   .presence-row { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 8px; }
   .presence-row-meta { min-width: 0; flex: 1; line-height: 1.25; }
-  .presence-row-name { font-size: 13px; font-weight: 600; color: #0f172a; display: flex; align-items: center; gap: 5px; }
-  .presence-you { font-size: 10.5px; font-weight: 700; color: #4f46e5; background: #eef2ff; padding: 1px 6px; border-radius: 999px; }
-  .presence-row-email { font-size: 11.5px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .presence-row-name { font-size: 12.5px; font-weight: 600; color: #0f172a; display: flex; align-items: center; gap: 5px; }
+  .presence-you { font-size: 10px; font-weight: 700; color: #4f46e5; background: #eef2ff; padding: 1px 6px; border-radius: 999px; }
+  .presence-row-email { font-size: 11px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
 
+  /* Approvals popover */
+  .approval-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  .approval-note {
+    width: 100%; font-family: inherit; font-size: 12px; color: #0f172a;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px;
+    padding: 6px 8px; margin-bottom: 8px;
+  }
+  .approval-badge {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+  }
+  .approval-badge.ok { background: #ecfdf5; color: #047857; }
+  .approval-badge.req { background: #fef2f2; color: #b91c1c; }
+
+  /* Diff Mode */
+  body.diff-mode .commentable.diff-changed {
+    background: #ecfdf5 !important;
+    box-shadow: 0 0 0 1.5px #10b981 !important;
+  }
+  .diff-prev-note {
+    display: none;
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  body.diff-mode .diff-prev-note { display: block; }
+
+  /* Commentable blocks & highlights */
   .commentable { position: relative; border-radius: 8px; transition: background 0.15s ease, box-shadow 0.15s ease; }
   body.comment-mode .commentable { cursor: crosshair; }
   body.comment-mode .commentable:hover { background: #fefce8; box-shadow: 0 0 0 2px #fde047; }
@@ -120,6 +187,7 @@
   }
   .selection-pop:hover { background: #4f46e5; }
 
+  /* Comments Rail */
   .comments-rail {
     position: fixed; top: 52px; right: 0; bottom: 0; width: 356px; max-width: 92vw;
     background: #f8fafc; border-left: 1px solid #e2e8f0; z-index: 45;
@@ -145,7 +213,7 @@
   .rail-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
   .rail-empty {
     background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
-    padding: 18px 16px; font-size: 13.5px; color: #64748b; line-height: 1.55;
+    padding: 18px 16px; font-size: 13px; color: #64748b; line-height: 1.55;
   }
 
   .thread-card {
@@ -160,18 +228,18 @@
     border-radius: 7px; padding: 5px 8px; cursor: pointer;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .thread-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .thread-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .thread-user { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .thread-user-meta { min-width: 0; line-height: 1.25; }
   .thread-name { font-size: 13px; font-weight: 700; color: #0f172a; display: block; }
   .thread-sub {
-    font-size: 11.5px; color: #64748b; display: block;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 185px;
+    font-size: 11px; color: #64748b; display: block;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 165px;
   }
-  .thread-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .thread-actions { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
   .ga-icon-btn {
     background: transparent; border: 1px solid #e2e8f0; border-radius: 6px;
-    padding: 3px 7px; font-family: inherit; font-size: 11.5px; font-weight: 600;
+    padding: 3px 6px; font-family: inherit; font-size: 11px; font-weight: 600;
     color: #334155; cursor: pointer;
   }
   .ga-icon-btn:hover { background: #f8fafc; }
@@ -180,6 +248,12 @@
   .thread-text { margin: 0; font-size: 13.5px; line-height: 1.5; color: #334155; white-space: pre-wrap; }
   .replies-list { border-top: 1px solid #e2e8f0; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
   .reply-item { display: flex; flex-direction: column; gap: 4px; }
+  .agent-diff-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 8px 10px; font-size: 12.5px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .agent-diff-del { color: #991b1b; background: #fef2f2; padding: 3px 6px; border-radius: 5px; text-decoration: line-through; }
+  .agent-diff-add { color: #065f46; background: #ecfdf5; padding: 4px 6px; border-radius: 5px; font-weight: 500; }
   .thread-input, .thread-name-input {
     width: 100%; font-family: inherit; font-size: 13px; color: #0f172a;
     background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px;
@@ -192,23 +266,66 @@
   }
   .ga-btn-primary {
     background: #4f46e5; color: #ffffff; border: none; border-radius: 7px;
-    padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    padding: 6px 12px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .ga-btn-primary:disabled { opacity: 0.6; cursor: default; }
   .ga-btn-ghost {
     background: transparent; color: #334155; border: 1px solid #e2e8f0; border-radius: 7px;
-    padding: 6px 10px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .composer-footer { display: flex; justify-content: flex-end; gap: 6px; }
 
+  /* Voice / Ask AI Drawer */
+  .ask-drawer {
+    position: fixed; bottom: 18px; right: 18px; width: 360px; max-width: calc(100vw - 36px);
+    max-height: 520px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18); z-index: 70;
+    display: none; flex-direction: column; overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .ask-drawer.open { display: flex; }
+  .ask-head {
+    padding: 11px 14px; background: #0f172a; color: #ffffff;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ask-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .ask-head-actions { display: flex; align-items: center; gap: 6px; }
+  .ask-head-btn {
+    background: rgba(255,255,255,0.14); color: #ffffff; border: none;
+    border-radius: 6px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .ask-messages {
+    flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    background: #f8fafc; min-height: 180px;
+  }
+  .ask-msg {
+    padding: 9px 11px; border-radius: 10px; font-size: 13px; line-height: 1.5; white-space: pre-wrap;
+  }
+  .ask-msg.user { background: #4f46e5; color: #ffffff; align-self: flex-end; max-width: 86%; }
+  .ask-msg.bot { background: #ffffff; color: #1e293b; border: 1px solid #e2e8f0; align-self: flex-start; max-width: 92%; }
+  .ask-input-row {
+    display: flex; align-items: center; gap: 6px; padding: 10px; background: #ffffff; border-top: 1px solid #e2e8f0;
+  }
+  .ask-input-row input {
+    flex: 1; font-family: inherit; font-size: 13px; color: #0f172a;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 10px;
+  }
+  .mic-btn {
+    width: 34px; height: 34px; border-radius: 999px; border: 1px solid #e2e8f0;
+    background: #ffffff; color: #0f172a; font-size: 14px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .mic-btn.listening { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+  .neon-frame { width: 100%; height: 380px; border: none; }
+
   @page { margin: 0.6in; }
   @media print {
-    .doc-topbar, .comments-rail, .selection-pop, .margin-tools { display: none !important; }
+    .doc-topbar, .comments-rail, .selection-pop, .margin-tools, .ask-drawer, .diff-prev-note { display: none !important; }
     body { background: #ffffff !important; padding-top: 0 !important; }
     body.rail-open main, body.rail-open .page, main, .page {
       margin: 0 auto !important; padding: 0 !important; max-width: 100% !important;
     }
-    .commentable.has-threads, .commentable.is-focused, mark.doc-hl, mark.doc-hl.active {
+    .commentable.has-threads, .commentable.is-focused, .commentable.diff-changed, mark.doc-hl, mark.doc-hl.active {
       background: transparent !important; box-shadow: none !important;
     }
     .kpi, .figure, .example, .stat-pill, .card, .table-wrap, table {
@@ -223,24 +340,53 @@
   <div class="topbar-left">
     <span class="account-pill" id="account-pill" title="Signed-in Google Account">
       <span class="ga-avatar" id="viewer-avatar" style="background:#4f46e5;">G</span>
-      <span class="account-email" id="viewer-label">Loading Google account…</span>
+      <span class="account-email" id="viewer-label">Loading…</span>
     </span>
-    <span class="topbar-hint">Highlight any text or click <strong>+</strong> on any block to comment</span>
+    <div class="lens-switch" id="lens-switch" role="group" aria-label="Audience Lens">
+      <button type="button" class="lens-btn" data-set-lens="exec">Executive</button>
+      <button type="button" class="lens-btn active" data-set-lens="engineer">Engineer</button>
+      <button type="button" class="lens-btn" data-set-lens="deep">Deep Dive</button>
+    </div>
   </div>
   <div class="topbar-right">
-    <div class="presence-wrap" id="presence-wrap">
+    <div class="ga-pop-wrap" id="presence-wrap">
       <button type="button" class="presence-btn" id="btn-presence" title="See who is viewing right now">
         <span class="presence-stack" id="presence-stack"></span>
         <span class="presence-dot" aria-hidden="true"></span>
-        <span id="presence-label">1 viewing</span>
+        <span id="presence-label">1</span>
       </button>
-      <div class="presence-pop" id="presence-pop" role="dialog" aria-label="Active viewers">
-        <div class="presence-pop-head" id="presence-pop-head">Currently viewing (1)</div>
+      <div class="ga-pop" id="presence-pop" role="dialog" aria-label="Active viewers">
+        <div class="ga-pop-head" id="presence-pop-head">Currently viewing (1)</div>
         <div class="presence-list" id="presence-list"></div>
       </div>
     </div>
-    <button type="button" class="ga-tool-btn" id="btn-download-pdf" title="Save a clean print-formatted PDF">Download PDF</button>
-    <button type="button" class="ga-tool-btn" id="btn-comment-mode" title="Click anywhere on the page to leave a comment">+ Comment Mode</button>
+
+    <div class="ga-pop-wrap" id="approval-wrap">
+      <button type="button" class="ga-tool-btn" id="btn-approval" title="Review sign-off status">✓ Sign-off</button>
+      <div class="ga-pop" id="approval-pop" role="dialog" aria-label="Document sign-off">
+        <div class="ga-pop-head" id="approval-pop-head">Sign-off &amp; Approvals</div>
+        <input type="text" class="approval-note" id="approval-note" placeholder="Optional note (e.g. LGTM!)" maxlength="240" />
+        <div class="approval-actions">
+          <button type="button" class="ga-btn-primary" id="btn-approve-yes" style="background:#047857;">✓ Approve</button>
+          <button type="button" class="ga-btn-ghost" id="btn-approve-req" style="color:#b91c1c; border-color:#fecaca;">Request edits</button>
+        </div>
+        <div class="presence-list" id="approval-list"></div>
+      </div>
+    </div>
+
+    <button type="button" class="ga-tool-btn" id="btn-diff" title="Highlight changes since previous version" style="display:none;">Diff</button>
+    <button type="button" class="ga-tool-btn" id="btn-ask" title="Talk to or ask questions about this doc">🎙️ Ask</button>
+
+    <div class="ga-pop-wrap" id="export-wrap">
+      <button type="button" class="ga-tool-btn" id="btn-export">Export ▾</button>
+      <div class="ga-pop" id="export-pop" style="min-width:210px;">
+        <button type="button" class="ga-menu-item" id="btn-download-pdf"><span>Download PDF</span><span class="ga-menu-sub">Print</span></button>
+        <button type="button" class="ga-menu-item" id="btn-export-gdoc"><span>Export to Google Doc</span><span class="ga-menu-sub">Drive</span></button>
+        <button type="button" class="ga-menu-item" id="btn-copy-md"><span>Copy Markdown</span><span class="ga-menu-sub">Clipboard</span></button>
+      </div>
+    </div>
+
+    <button type="button" class="ga-tool-btn" id="btn-comment-mode" title="Click anywhere on the page to comment">+ Comment</button>
     <button type="button" class="ga-tool-btn" id="btn-toggle-rail">
       <span>Comments</span>
       <span class="ga-tool-count" id="open-count">0</span>
@@ -261,17 +407,62 @@
   <div class="rail-body" id="rail-body"></div>
 </aside>
 
+<section class="ask-drawer" id="ask-drawer" aria-label="Voice and AI Q&A">
+  <div class="ask-head">
+    <span class="ask-title" id="ask-title">🎙️ Ask About This Doc</span>
+    <div class="ask-head-actions">
+      <button type="button" class="ask-head-btn" id="btn-tts-toggle" title="Toggle spoken voice replies">🔊 Voice: On</button>
+      <button type="button" class="ask-head-btn" id="btn-ask-close">&times;</button>
+    </div>
+  </div>
+  <div id="ask-body-wrap" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+    <div class="ask-messages" id="ask-messages">
+      <div class="ask-msg bot">Tap the mic or type a question about this doc — I have the full text and open comments loaded.</div>
+    </div>
+    <div class="ask-input-row">
+      <button type="button" class="mic-btn" id="btn-mic" title="Push to talk">🎙️</button>
+      <input type="text" id="ask-input" placeholder="Ask a question…" maxlength="500" />
+      <button type="button" class="ga-btn-primary" id="btn-ask-send">Ask</button>
+    </div>
+  </div>
+</section>
+
 <script>
   (function() {
     var pageEl = document.getElementById('doc-page') || document.querySelector('main') || document.querySelector('article') || document.body;
     var railBody = document.getElementById('rail-body');
-    var btnDownloadPdf = document.getElementById('btn-download-pdf');
     var btnPresence = document.getElementById('btn-presence');
     var presenceStack = document.getElementById('presence-stack');
     var presenceLabel = document.getElementById('presence-label');
     var presencePop = document.getElementById('presence-pop');
     var presencePopHead = document.getElementById('presence-pop-head');
     var presenceList = document.getElementById('presence-list');
+
+    var btnApproval = document.getElementById('btn-approval');
+    var approvalPop = document.getElementById('approval-pop');
+    var approvalNote = document.getElementById('approval-note');
+    var btnApproveYes = document.getElementById('btn-approve-yes');
+    var btnApproveReq = document.getElementById('btn-approve-req');
+    var approvalList = document.getElementById('approval-list');
+
+    var btnDiff = document.getElementById('btn-diff');
+    var btnAsk = document.getElementById('btn-ask');
+    var askDrawer = document.getElementById('ask-drawer');
+    var askBodyWrap = document.getElementById('ask-body-wrap');
+    var askMessages = document.getElementById('ask-messages');
+    var askInput = document.getElementById('ask-input');
+    var btnAskSend = document.getElementById('btn-ask-send');
+    var btnAskClose = document.getElementById('btn-ask-close');
+    var btnMic = document.getElementById('btn-mic');
+    var btnTtsToggle = document.getElementById('btn-tts-toggle');
+
+    var btnExport = document.getElementById('btn-export');
+    var exportPop = document.getElementById('export-pop');
+    var btnDownloadPdf = document.getElementById('btn-download-pdf');
+    var btnExportGdoc = document.getElementById('btn-export-gdoc');
+    var btnCopyMd = document.getElementById('btn-copy-md');
+
+    var lensSwitch = document.getElementById('lens-switch');
     var btnCommentMode = document.getElementById('btn-comment-mode');
     var btnToggleRail = document.getElementById('btn-toggle-rail');
     var btnCloseRail = document.getElementById('btn-close-rail');
@@ -286,8 +477,15 @@
     var state = {
       viewer: { email: '', name: 'Guest', initial: 'G', color: '#4f46e5', isGoogleAccount: false },
       viewers: [],
+      approvals: [],
       threads: [],
+      config: {},
+      appUrl: '',
       tab: 'open',
+      lens: 'engineer',
+      diffMode: false,
+      previousBlocks: null,
+      ttsEnabled: true,
       activeThreadId: null,
       commentMode: false,
       composer: null,
@@ -306,21 +504,54 @@
       } catch (e) { return iso || ''; }
     }
 
-    function snippetFor(el) {
+    function cleanText(el) {
       var clone = el.cloneNode(true);
-      var tools = clone.querySelectorAll('.margin-tools');
-      for (var i = 0; i < tools.length; i++) tools[i].remove();
-      var txt = (clone.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!txt) txt = el.getAttribute('aria-label') || el.tagName;
+      var junk = clone.querySelectorAll('.margin-tools, .diff-prev-note');
+      for (var i = 0; i < junk.length; i++) junk[i].remove();
+      return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function snippetFor(el) {
+      var txt = cleanText(el) || el.getAttribute('aria-label') || el.tagName;
       return txt.length > 96 ? txt.slice(0, 96) + '…' : txt;
     }
 
+    function closeAllPopovers(exceptId) {
+      [presencePop, approvalPop, exportPop].forEach(function(p) {
+        if (p && p.id !== exceptId) p.classList.remove('open');
+      });
+    }
+
+    /* Audience Lenses */
+    function initLenses() {
+      var lensNodes = pageEl.querySelectorAll('[data-lens]');
+      if (!lensNodes.length) return;
+      lensSwitch.classList.add('visible');
+      var btns = lensSwitch.querySelectorAll('.lens-btn');
+      for (var i = 0; i < btns.length; i++) {
+        (function(btn) {
+          btn.addEventListener('click', function() { applyLens(btn.dataset.setLens); });
+        })(btns[i]);
+      }
+      applyLens(state.lens);
+    }
+
+    function applyLens(lens) {
+      state.lens = lens;
+      var btns = lensSwitch.querySelectorAll('.lens-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', btns[i].dataset.setLens === lens);
+      }
+      var nodes = pageEl.querySelectorAll('[data-lens]');
+      for (var j = 0; j < nodes.length; j++) {
+        var allowed = String(nodes[j].dataset.lens || '').split(/\s+/);
+        nodes[j].classList.toggle('lens-hidden', allowed.indexOf(lens) === -1);
+      }
+    }
+
+    /* Anchors */
     function initAnchors() {
-      var selectors = [
-        'h1', 'h2', 'h3', '.subtitle', '.kpi', '.card', '.figure',
-        '.example', '.stat-pill', '.table-wrap', 'table', 'details',
-        'p', 'li'
-      ];
+      var selectors = ['h1', 'h2', 'h3', '.subtitle', '.kpi', '.card', '.figure', '.example', '.stat-pill', '.table-wrap', 'details', 'p', 'li'];
       var nodes = pageEl.querySelectorAll(selectors.join(','));
       var idx = 0;
       for (var i = 0; i < nodes.length; i++) {
@@ -361,45 +592,64 @@
       }, true);
     }
 
-    function setRailOpen(open) {
-      document.body.classList.toggle('rail-open', Boolean(open));
-      btnToggleRail.classList.toggle('active', Boolean(open));
+    /* Snapshot & Diff */
+    function collectSnapshotBlocks() {
+      return Object.keys(anchorMap).map(function(id) {
+        return { id: id, tag: anchorMap[id].tagName, text: cleanText(anchorMap[id]) };
+      });
     }
 
-    function setCommentMode(on) {
-      state.commentMode = Boolean(on);
-      document.body.classList.toggle('comment-mode', state.commentMode);
-      btnCommentMode.classList.toggle('active', state.commentMode);
-      btnCommentMode.textContent = state.commentMode ? 'Click anything to comment (Esc)' : '+ Comment Mode';
+    function applyDiffMarkers() {
+      var prevMap = {};
+      if (state.previousBlocks) {
+        state.previousBlocks.forEach(function(b) { prevMap[b.id] = b.text; });
+      }
+      var changedCount = 0;
+      Object.keys(anchorMap).forEach(function(id) {
+        var el = anchorMap[id];
+        var existing = el.querySelector(':scope > .diff-prev-note');
+        if (existing) existing.remove();
+        el.classList.remove('diff-changed');
+        if (!state.previousBlocks) return;
+        var curr = cleanText(el).slice(0, 350);
+        var prev = prevMap[id];
+        if (prev !== curr && curr.length > 3) {
+          changedCount++;
+          el.classList.add('diff-changed');
+          var note = document.createElement('div');
+          note.className = 'diff-prev-note';
+          note.textContent = prev ? ('Previous: "' + prev.slice(0, 180) + (prev.length > 180 ? '…' : '') + '"') : 'New block added in this revision';
+          el.appendChild(note);
+        }
+      });
+      if (changedCount > 0) {
+        btnDiff.style.display = 'inline-flex';
+        btnDiff.textContent = state.diffMode ? ('Hide Diff (' + changedCount + ')') : ('Diff (' + changedCount + ')');
+      } else {
+        btnDiff.style.display = 'none';
+      }
     }
 
+    /* Viewer + Presence */
     function renderViewer() {
       var v = state.viewer;
       viewerAvatar.textContent = v.initial || 'G';
       viewerAvatar.style.background = v.color || '#4f46e5';
-      if (v.email) {
-        viewerLabel.textContent = v.email;
-        viewerLabel.title = 'Signed in with Google (' + v.email + ')';
-      } else if (hasAppsScript()) {
-        viewerLabel.textContent = v.name || 'Guest';
-      } else {
-        viewerLabel.textContent = 'Preview Mode';
-      }
+      viewerLabel.textContent = v.email || (hasAppsScript() ? (v.name || 'Guest') : 'Preview');
       renderPresence();
     }
 
     function renderPresence() {
-      if (!presenceStack || !presenceLabel || !presenceList) return;
       var list = (state.viewers && state.viewers.length) ? state.viewers : [{
         key: state.viewer.email || sessionId, name: state.viewer.name,
         email: state.viewer.email, initial: state.viewer.initial, color: state.viewer.color
       }];
       var myKey = state.viewer.email || sessionId;
-      presenceLabel.textContent = list.length + ' viewing';
+      presenceLabel.textContent = String(list.length);
       presencePopHead.textContent = 'Currently viewing (' + list.length + ')';
 
       presenceStack.innerHTML = '';
-      list.slice(0, 4).forEach(function(u) {
+      list.slice(0, 3).forEach(function(u) {
         var av = document.createElement('span');
         av.className = 'ga-avatar';
         av.style.background = u.color || '#4f46e5';
@@ -407,11 +657,11 @@
         av.title = u.email ? (u.name + ' (' + u.email + ')') : (u.name || 'Guest');
         presenceStack.appendChild(av);
       });
-      if (list.length > 4) {
+      if (list.length > 3) {
         var more = document.createElement('span');
         more.className = 'ga-avatar';
         more.style.background = '#475569';
-        more.textContent = '+' + (list.length - 4);
+        more.textContent = '+' + (list.length - 3);
         presenceStack.appendChild(more);
       }
 
@@ -448,14 +698,98 @@
       });
     }
 
+    /* Approvals */
+    function renderApprovals() {
+      var list = state.approvals || [];
+      var okCount = list.filter(function(a) { return a.status === 'approved'; }).length;
+      var reqCount = list.filter(function(a) { return a.status === 'changes_requested'; }).length;
+      btnApproval.classList.remove('approved-pill', 'changes-pill');
+      if (reqCount > 0) {
+        btnApproval.classList.add('changes-pill');
+        btnApproval.textContent = '⚠ ' + reqCount + ' edit req';
+      } else if (okCount > 0) {
+        btnApproval.classList.add('approved-pill');
+        btnApproval.textContent = '✓ ' + okCount + ' approved';
+      } else {
+        btnApproval.textContent = '✓ Sign-off';
+      }
+
+      approvalList.innerHTML = '';
+      if (!list.length) {
+        var empty = document.createElement('div');
+        empty.style.fontSize = '12px';
+        empty.style.color = '#64748b';
+        empty.style.padding = '4px';
+        empty.textContent = 'No sign-offs yet.';
+        approvalList.appendChild(empty);
+        return;
+      }
+      list.slice().reverse().forEach(function(a) {
+        var row = document.createElement('div');
+        row.className = 'presence-row';
+        var av = document.createElement('span');
+        av.className = 'ga-avatar sm';
+        av.style.background = a.color || '#047857';
+        av.textContent = a.initial || 'G';
+        var meta = document.createElement('div');
+        meta.className = 'presence-row-meta';
+        var nm = document.createElement('div');
+        nm.className = 'presence-row-name';
+        nm.textContent = a.name || 'Guest';
+        var sub = document.createElement('span');
+        sub.className = 'presence-row-email';
+        sub.textContent = (a.note ? (a.note + ' · ') : '') + formatTime(a.updatedAt);
+        meta.appendChild(nm);
+        meta.appendChild(sub);
+        var badge = document.createElement('span');
+        badge.className = 'approval-badge ' + (a.status === 'approved' ? 'ok' : 'req');
+        badge.textContent = a.status === 'approved' ? 'Approved' : 'Edits';
+        row.appendChild(av);
+        row.appendChild(meta);
+        row.appendChild(badge);
+        approvalList.appendChild(row);
+      });
+    }
+
+    function submitApproval(status) {
+      var note = approvalNote.value.trim();
+      if (!hasAppsScript()) {
+        state.approvals = (state.approvals || []).filter(function(a) { return a.key !== state.viewer.name; });
+        state.approvals.push({ key: state.viewer.name, name: state.viewer.name, initial: state.viewer.initial, color: state.viewer.color, status: status, note: note, updatedAt: new Date().toISOString() });
+        approvalNote.value = '';
+        renderApprovals();
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          state.viewer = res.viewer || state.viewer;
+          state.approvals = res.approvals || [];
+          approvalNote.value = '';
+          renderApprovals();
+        })
+        .setApproval({ status: status, note: note, fallbackAuthor: state.fallbackAuthor });
+    }
+
+    /* Comments & Highlights */
+    function setRailOpen(open) {
+      document.body.classList.toggle('rail-open', Boolean(open));
+      btnToggleRail.classList.toggle('active', Boolean(open));
+    }
+
+    function setCommentMode(on) {
+      state.commentMode = Boolean(on);
+      document.body.classList.toggle('comment-mode', state.commentMode);
+      btnCommentMode.classList.toggle('active', state.commentMode);
+      btnCommentMode.textContent = state.commentMode ? 'Click anywhere (Esc)' : '+ Comment';
+    }
+
     function clearInlineHighlights() {
       var marks = pageEl.querySelectorAll('mark.doc-hl');
       for (var i = 0; i < marks.length; i++) {
         var m = marks[i];
-        var parent = m.parentNode;
-        if (!parent) continue;
-        parent.replaceChild(document.createTextNode(m.textContent), m);
-        parent.normalize();
+        if (!m.parentNode) continue;
+        m.parentNode.replaceChild(document.createTextNode(m.textContent), m);
+        m.parentNode.normalize();
       }
     }
 
@@ -465,7 +799,7 @@
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
       var node;
       while ((node = walker.nextNode())) {
-        if (node.parentElement && (node.parentElement.closest('.margin-tools') || node.parentElement.tagName === 'MARK')) continue;
+        if (node.parentElement && (node.parentElement.closest('.margin-tools') || node.parentElement.closest('.diff-prev-note') || node.parentElement.tagName === 'MARK')) continue;
         var idx = node.nodeValue.indexOf(needle);
         if (idx !== -1) {
           var mark = document.createElement('mark');
@@ -473,10 +807,7 @@
           mark.dataset.threadId = threadId;
           mark.textContent = node.nodeValue.slice(idx, idx + needle.length);
           mark.title = 'Click to view comment';
-          mark.addEventListener('click', function(ev) {
-            ev.stopPropagation();
-            focusThread(threadId, false);
-          });
+          mark.addEventListener('click', function(ev) { ev.stopPropagation(); focusThread(threadId, false); });
           var frag = document.createDocumentFragment();
           var before = node.nodeValue.slice(0, idx);
           var after = node.nodeValue.slice(idx + needle.length);
@@ -605,7 +936,7 @@
       var ta = document.createElement('textarea');
       ta.id = 'composer-textarea';
       ta.className = 'thread-input';
-      ta.placeholder = 'Add a comment… (Cmd/Ctrl + Enter to post)';
+      ta.placeholder = 'Comment… Use @name to notify or @agent to suggest a rewrite';
       ta.maxLength = 2000;
       card.appendChild(ta);
 
@@ -627,7 +958,7 @@
         if (!text) return;
         if (nameInput) state.fallbackAuthor = nameInput.value.trim();
         postBtn.disabled = true;
-        postBtn.textContent = 'Posting…';
+        postBtn.textContent = /^@agent\b/i.test(text) ? 'Thinking…' : 'Posting…';
         var payload = { anchorId: c.anchorId, anchorLabel: c.anchorLabel, quote: c.quote, text: text, fallbackAuthor: state.fallbackAuthor };
 
         if (!hasAppsScript()) {
@@ -711,10 +1042,26 @@
 
       var actions = document.createElement('div');
       actions.className = 'thread-actions';
+
+      var linkBtn = document.createElement('button');
+      linkBtn.type = 'button';
+      linkBtn.className = 'ga-icon-btn';
+      linkBtn.textContent = '🔗';
+      linkBtn.title = 'Copy deep link to this comment';
+      linkBtn.addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        var base = state.appUrl || window.location.href.split('?')[0];
+        var deep = base + '?thread=' + encodeURIComponent(t.id);
+        if (navigator.clipboard) navigator.clipboard.writeText(deep);
+        linkBtn.textContent = '✓';
+        setTimeout(function() { linkBtn.textContent = '🔗'; }, 1200);
+      });
+
       var resBtn = document.createElement('button');
       resBtn.type = 'button';
       resBtn.className = 'ga-icon-btn resolve';
-      resBtn.textContent = t.resolved ? 'Reopen' : '✓ Resolve';
+      resBtn.textContent = t.resolved ? 'Reopen' : '✓';
+      resBtn.title = t.resolved ? 'Reopen thread' : 'Resolve thread';
       resBtn.addEventListener('click', function(ev) {
         ev.stopPropagation();
         if (!hasAppsScript()) { t.resolved = !t.resolved; renderAll(); return; }
@@ -744,6 +1091,7 @@
           .withFailureHandler(function() { delBtn.disabled = false; })
           .deleteThread(t.id);
       });
+      actions.appendChild(linkBtn);
       actions.appendChild(resBtn);
       actions.appendChild(delBtn);
       head.appendChild(user);
@@ -780,11 +1128,50 @@
           rMeta.appendChild(rSub);
           rHead.appendChild(rAv);
           rHead.appendChild(rMeta);
+          rItem.appendChild(rHead);
+
           var rTxt = document.createElement('p');
           rTxt.className = 'thread-text';
           rTxt.textContent = r.text || '';
-          rItem.appendChild(rHead);
           rItem.appendChild(rTxt);
+
+          if (r.isAgentSuggestion && r.afterText) {
+            var diffBox = document.createElement('div');
+            diffBox.className = 'agent-diff-box';
+            if (r.beforeText && r.beforeText !== r.afterText) {
+              var del = document.createElement('div');
+              del.className = 'agent-diff-del';
+              del.textContent = r.beforeText;
+              diffBox.appendChild(del);
+            }
+            var add = document.createElement('div');
+            add.className = 'agent-diff-add';
+            add.textContent = r.afterText;
+            diffBox.appendChild(add);
+
+            var btnRow = document.createElement('div');
+            btnRow.style.display = 'flex';
+            btnRow.style.gap = '6px';
+            var applyBtn = document.createElement('button');
+            applyBtn.type = 'button';
+            applyBtn.className = 'ga-btn-primary';
+            applyBtn.style.background = '#047857';
+            applyBtn.textContent = 'Preview in doc';
+            applyBtn.addEventListener('click', function(ev) {
+              ev.stopPropagation();
+              var el = anchorMap[t.anchorId];
+              if (el && r.beforeText && el.innerHTML.indexOf(r.beforeText) !== -1) {
+                el.innerHTML = el.innerHTML.replace(r.beforeText, r.afterText);
+                applyBtn.textContent = 'Applied ✓';
+              } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(r.afterText);
+                applyBtn.textContent = 'Copied ✓';
+              }
+            });
+            btnRow.appendChild(applyBtn);
+            diffBox.appendChild(btnRow);
+            rItem.appendChild(diffBox);
+          }
           rList.appendChild(rItem);
         });
         card.appendChild(rList);
@@ -795,7 +1182,7 @@
         replyRow.className = 'reply-row';
         var rInput = document.createElement('input');
         rInput.type = 'text';
-        rInput.placeholder = 'Reply…';
+        rInput.placeholder = 'Reply… (@name or @agent)';
         rInput.maxLength = 2000;
         var rBtn = document.createElement('button');
         rBtn.type = 'button';
@@ -807,11 +1194,7 @@
           rBtn.disabled = true;
           if (!hasAppsScript()) {
             t.replies = t.replies || [];
-            t.replies.push({
-              id: 'r_' + Date.now(), authorName: state.fallbackAuthor || state.viewer.name,
-              authorEmail: state.viewer.email, authorInitial: state.viewer.initial,
-              authorColor: state.viewer.color, text: val, createdAt: new Date().toISOString()
-            });
+            t.replies.push({ id: 'r_' + Date.now(), authorName: state.fallbackAuthor || state.viewer.name, authorEmail: state.viewer.email, authorInitial: state.viewer.initial, authorColor: state.viewer.color, text: val, createdAt: new Date().toISOString() });
             renderAll();
             return;
           }
@@ -845,7 +1228,7 @@
         var empty = document.createElement('div');
         empty.className = 'rail-empty';
         empty.innerHTML = state.tab === 'open'
-          ? '<strong>No open comments yet.</strong><br/>Highlight any text, hover any block and click <strong>+</strong>, or toggle <strong>Comment Mode</strong>.'
+          ? '<strong>No open comments yet.</strong><br/>Highlight any text, hover any block and click <strong>+</strong>, or use <strong>@agent</strong> to request a rewrite.'
           : 'No resolved comments yet.';
         railBody.appendChild(empty);
         return;
@@ -855,10 +1238,93 @@
 
     function renderAll() {
       renderViewer();
+      renderApprovals();
       syncDocumentMarkers();
       renderRail();
     }
 
+    /* Voice & AI Q&A */
+    function appendAskMsg(role, text) {
+      var div = document.createElement('div');
+      div.className = 'ask-msg ' + role;
+      div.textContent = text;
+      askMessages.appendChild(div);
+      askMessages.scrollTop = askMessages.scrollHeight;
+    }
+
+    function speakText(text) {
+      if (!state.ttsEnabled || typeof window.speechSynthesis === 'undefined') return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(String(text || '').replace(/\(Tip:[\s\S]*\)/g, '').slice(0, 600));
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function getDocPlainText() {
+      var blocks = collectSnapshotBlocks();
+      return blocks.map(function(b) { return b.text; }).filter(Boolean).join('\n\n');
+    }
+
+    function sendAskQuestion(q) {
+      var question = String(q || askInput.value || '').trim();
+      if (!question) return;
+      askInput.value = '';
+      appendAskMsg('user', question);
+      btnAskSend.disabled = true;
+      if (!hasAppsScript()) {
+        appendAskMsg('bot', 'Preview mode: deploy to Google Apps Script to ask live questions.');
+        btnAskSend.disabled = false;
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btnAskSend.disabled = false;
+          var ans = (res && res.answer) ? res.answer : 'No answer returned.';
+          appendAskMsg('bot', ans);
+          speakText(ans);
+        })
+        .withFailureHandler(function(err) {
+          btnAskSend.disabled = false;
+          appendAskMsg('bot', 'Error: ' + (err && err.message ? err.message : err));
+        })
+        .askDoc({ question: question, docText: getDocPlainText() });
+    }
+
+    function initVoiceMic() {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        btnMic.title = 'Voice input not supported in this browser';
+        btnMic.style.opacity = '0.5';
+        return;
+      }
+      var rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.onstart = function() { btnMic.classList.add('listening'); };
+      rec.onend = function() { btnMic.classList.remove('listening'); };
+      rec.onresult = function(ev) {
+        var transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+        if (transcript) sendAskQuestion(transcript);
+      };
+      btnMic.addEventListener('click', function() {
+        try { rec.start(); } catch (e) {}
+      });
+    }
+
+    /* Export helpers */
+    function downloadWordFallback(title) {
+      var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + title + '</title></head><body>' +
+        collectSnapshotBlocks().map(function(b) { return '<' + b.tag.toLowerCase() + '>' + b.text + '</' + b.tag.toLowerCase() + '>'; }).join('\n') +
+        '</body></html>';
+      var blob = new Blob([html], { type: 'application/msword' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.doc';
+      a.click();
+    }
+
+    /* Selection Popover */
     function hideSelectionPop() {
       selPop.style.display = 'none';
       state.pendingSelection = null;
@@ -877,12 +1343,13 @@
       if (!anchorEl) { hideSelectionPop(); return; }
       var rect = range.getBoundingClientRect();
       if (!rect || (rect.width === 0 && rect.height === 0)) { hideSelectionPop(); return; }
-      state.pendingSelection = { anchorId: anchorEl.dataset.anchorId, anchorLabel: snippetFor(anchorEl), quote: text.slice(0, 240) };
+      state.pendingSelection = { anchorId: anchorEl.dataset.anchorId, anchorLabel: snippetFor(anchorEl), quote: text.slice(0, 280) };
       selPop.style.top = Math.max(60, rect.top - 40) + 'px';
       selPop.style.left = Math.min(window.innerWidth - 190, Math.max(12, rect.left + rect.width / 2 - 85)) + 'px';
       selPop.style.display = 'inline-flex';
     }
 
+    /* Event Wiring */
     selPop.addEventListener('mousedown', function(ev) { ev.preventDefault(); });
     selPop.addEventListener('click', function() {
       if (!state.pendingSelection) return;
@@ -893,7 +1360,7 @@
       openComposer(p.anchorId, p.anchorLabel, p.quote);
     });
     document.addEventListener('mouseup', function() { setTimeout(handleSelectionChange, 10); });
-    document.addEventListener('keyup', function(ev) { if (ev.key === 'Escape') { setCommentMode(false); hideSelectionPop(); } });
+    document.addEventListener('keyup', function(ev) { if (ev.key === 'Escape') { setCommentMode(false); hideSelectionPop(); closeAllPopovers(''); } });
     document.addEventListener('keydown', function(ev) {
       if ((ev.metaKey || ev.ctrlKey) && ev.altKey && (ev.key === 'm' || ev.key === 'M') && state.pendingSelection) {
         ev.preventDefault();
@@ -902,18 +1369,82 @@
         openComposer(p.anchorId, p.anchorLabel, p.quote);
       }
     });
-    if (btnDownloadPdf) { btnDownloadPdf.addEventListener('click', function() { window.print(); }); }
-    if (btnPresence && presencePop) {
-      btnPresence.addEventListener('click', function(ev) { ev.stopPropagation(); presencePop.classList.toggle('open'); });
-      document.addEventListener('click', function(ev) { if (!ev.target.closest('#presence-wrap')) presencePop.classList.remove('open'); });
-    }
+    document.addEventListener('click', function(ev) {
+      if (!ev.target.closest('.ga-pop-wrap')) closeAllPopovers('');
+    });
+
+    btnPresence.addEventListener('click', function(ev) { ev.stopPropagation(); closeAllPopovers('presence-pop'); presencePop.classList.toggle('open'); });
+    btnApproval.addEventListener('click', function(ev) { ev.stopPropagation(); closeAllPopovers('approval-pop'); approvalPop.classList.toggle('open'); });
+    btnExport.addEventListener('click', function(ev) { ev.stopPropagation(); closeAllPopovers('export-pop'); exportPop.classList.toggle('open'); });
+    btnApproveYes.addEventListener('click', function() { submitApproval('approved'); });
+    btnApproveReq.addEventListener('click', function() { submitApproval('changes_requested'); });
+
+    btnDiff.addEventListener('click', function() {
+      state.diffMode = !state.diffMode;
+      document.body.classList.toggle('diff-mode', state.diffMode);
+      btnDiff.classList.toggle('active', state.diffMode);
+      applyDiffMarkers();
+    });
+
+    btnAsk.addEventListener('click', function() {
+      askDrawer.classList.toggle('open');
+      btnAsk.classList.toggle('active', askDrawer.classList.contains('open'));
+      if (askDrawer.classList.contains('open') && askInput) askInput.focus();
+    });
+    btnAskClose.addEventListener('click', function() { askDrawer.classList.remove('open'); btnAsk.classList.remove('active'); });
+    btnTtsToggle.addEventListener('click', function() {
+      state.ttsEnabled = !state.ttsEnabled;
+      btnTtsToggle.textContent = state.ttsEnabled ? '🔊 Voice: On' : '🔇 Voice: Off';
+      if (!state.ttsEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+    });
+    btnAskSend.addEventListener('click', function() { sendAskQuestion(); });
+    askInput.addEventListener('keydown', function(ev) { if (ev.key === 'Enter') { ev.preventDefault(); sendAskQuestion(); } });
+
+    btnDownloadPdf.addEventListener('click', function() { closeAllPopovers(''); window.print(); });
+    btnCopyMd.addEventListener('click', function() {
+      closeAllPopovers('');
+      var md = collectSnapshotBlocks().map(function(b) {
+        if (b.tag === 'H1') return '# ' + b.text;
+        if (b.tag === 'H2') return '## ' + b.text;
+        if (b.tag === 'LI') return '- ' + b.text;
+        return b.text;
+      }).join('\n\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(md);
+      btnExport.textContent = 'Copied ✓';
+      setTimeout(function() { btnExport.textContent = 'Export ▾'; }, 1400);
+    });
+    btnExportGdoc.addEventListener('click', function() {
+      closeAllPopovers('');
+      var title = document.title || 'Google Artifact';
+      var blocks = collectSnapshotBlocks();
+      if (!hasAppsScript()) { downloadWordFallback(title); return; }
+      btnExport.textContent = 'Exporting…';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btnExport.textContent = 'Export ▾';
+          if (res && res.ok && res.url) {
+            window.open(res.url, '_blank', 'noopener');
+          } else {
+            downloadWordFallback(title);
+          }
+        })
+        .withFailureHandler(function() {
+          btnExport.textContent = 'Export ▾';
+          downloadWordFallback(title);
+        })
+        .exportToGoogleDoc({ title: title, blocks: blocks });
+    });
+
     btnCommentMode.addEventListener('click', function() { setCommentMode(!state.commentMode); });
     btnToggleRail.addEventListener('click', function() { setRailOpen(!document.body.classList.contains('rail-open')); });
     btnCloseRail.addEventListener('click', function() { setRailOpen(false); });
     tabOpen.addEventListener('click', function() { state.tab = 'open'; renderRail(); });
     tabResolved.addEventListener('click', function() { state.tab = 'resolved'; renderRail(); });
 
+    /* Boot */
+    initLenses();
     initAnchors();
+    initVoiceMic();
     renderAll();
 
     function sendHeartbeat() {
@@ -933,20 +1464,41 @@
         .withSuccessHandler(function(res) {
           state.viewer = res.viewer || state.viewer;
           state.threads = res.threads || [];
+          state.approvals = res.approvals || [];
           state.viewers = res.viewers || [];
+          state.config = res.config || {};
+          state.appUrl = res.appUrl || '';
+
+          if (state.config.neonEmbedUrl) {
+            document.getElementById('ask-title').textContent = '🎙️ Talk with Neon';
+            askBodyWrap.innerHTML = '<iframe class="neon-frame" allow="microphone; autoplay" src="' + state.config.neonEmbedUrl + '"></iframe>';
+          }
+
           if (state.threads.some(function(t) { return !t.resolved; }) && window.innerWidth >= 1180) setRailOpen(true);
           renderAll();
+
+          if (google.script.url && google.script.url.getLocation) {
+            google.script.url.getLocation(function(loc) {
+              var tid = loc && loc.parameter && loc.parameter.thread;
+              if (tid) focusThread(tid, true);
+            });
+          }
         })
         .withFailureHandler(function() { renderAll(); })
         .getInitialState(sessionId);
 
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.previousBlocks) {
+            state.previousBlocks = res.previousBlocks;
+            applyDiffMarkers();
+          }
+        })
+        .syncSnapshot(collectSnapshotBlocks());
+
       setInterval(sendHeartbeat, 15000);
-      document.addEventListener('visibilitychange', function() {
-        if (document.visibilityState === 'visible') sendHeartbeat();
-      });
-      window.addEventListener('pagehide', function() {
-        try { google.script.run.leavePresence(sessionId); } catch (e) {}
-      });
+      document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') sendHeartbeat(); });
+      window.addEventListener('pagehide', function() { try { google.script.run.leavePresence(sessionId); } catch (e) {} });
     }
   })();
 </script>

@@ -12,7 +12,11 @@ An Agent Skill for creating, updating, and collaborating on **Google-hosted inte
   - Automatic Google Workspace email + avatar attribution via `Session.getActiveUser().getEmail()` (`--access DOMAIN`)
   - Persistent storage via `PropertiesService` + `LockService` (survives reloads and redeploys)
 - **Live viewer presence:** Google Docs-style **Viewing** avatar stack and dropdown in the top bar (powered by `CacheService` 15s heartbeats) showing who is currently viewing the artifact.
-- **Clean PDF export:** Built-in **Download PDF** button in the top bar with `@media print` styling that hides toolbar chrome, comment threads, and draft highlights and prevents cards/charts from splitting across pages.
+- **Audience Lens switcher:** Optional `Executive | Engineer | Deep Dive` segmented toggle (`data-lens` attributes) that adapts the document depth live on the same URL.
+- **Sign-off & Approvals:** GitHub PR-style `✓ Approve` / `Request edits` bar stamped with each reviewer's Google Workspace email and timestamp.
+- **Revision Diff toggle:** Automatically snapshots each deploy so returning reviewers can toggle **Diff** to highlight everything changed since the previous version.
+- **Voice Q&A & `@agent` redlines:** Built-in **🎙️ Ask** drawer (Web Speech API push-to-talk + spoken answers + optional `NEON_EMBED_URL` voice embed) and `@agent` redline preview cards inside comment threads.
+- **Export ▾ (`Download PDF`, `Export to Google Doc`, `Copy Markdown`):** Print-clean `@media print` PDF export, Word/Google Docs `.doc` export, and 1-click Markdown copy.
 - **In-place updates:** Re-running `deploy.py` updates the existing deployment in place (`PUT /projects/{scriptId}/deployments/{deploymentId}`) so your live link never changes when you iterate.
 - **Read comments from the CLI:** Run `python3 scripts/deploy.py --dir <dir> --read-comments` so your AI agent can pull user feedback straight from the live artifact and apply edits automatically.
 
