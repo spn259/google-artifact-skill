@@ -11,6 +11,7 @@ An Agent Skill for creating, updating, and collaborating on **Google-hosted inte
   - Right-hand **Comments rail** with threaded replies, **Open / Resolved** tabs, and jump-to-highlight
   - Automatic Google Workspace email + avatar attribution via `Session.getActiveUser().getEmail()` (`--access DOMAIN`)
   - Persistent storage via `PropertiesService` + `LockService` (survives reloads and redeploys)
+- **Clean PDF export:** Built-in **Download PDF** button in the top bar with `@media print` styling that hides toolbar chrome, comment threads, and draft highlights and prevents cards/charts from splitting across pages.
 - **In-place updates:** Re-running `deploy.py` updates the existing deployment in place (`PUT /projects/{scriptId}/deployments/{deploymentId}`) so your live link never changes when you iterate.
 - **Read comments from the CLI:** Run `python3 scripts/deploy.py --dir <dir> --read-comments` so your AI agent can pull user feedback straight from the live artifact and apply edits automatically.
 

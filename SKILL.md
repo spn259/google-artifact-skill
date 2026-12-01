@@ -80,9 +80,9 @@ Google artifacts should be **fast to build and clean to read** — target 1–3 
   - Do not rely on `localStorage`, `sessionStorage`, or cookies (opaque iframe origin).
   - Design for the iframe viewport (responsive spacing, clean scroll boundaries).
 
-## Default Inline Comments (Required on All Artifacts)
+## Default Inline Comments & PDF Export (Required on All Artifacts)
 
-**Every Google Artifact must include Google Docs-style inline comments with auto-populated Google Workspace emails** unless the user explicitly asks for a comment-free page.
+**Every Google Artifact must include Google Docs-style inline comments with auto-populated Google Workspace emails AND a `Download PDF` button** unless the user explicitly asks to omit them.
 
 Drop-in template files live in `references/comments-template/`:
 1. Copy `references/comments-template/Code.gs` and `references/comments-template/Comments.html` into your `<build-dir>`.
@@ -91,6 +91,7 @@ Drop-in template files live in `references/comments-template/`:
    ```html
    <?!= include('Comments') ?>
    ```
+   `Comments.html` automatically injects the top bar (Google account pill, **Download PDF** button with clean `@media print` CSS that hides the chrome/comments/highlights and avoids awkward page breaks, **+ Comment Mode**, and **Comments** rail).
 4. Deploy with `--access DOMAIN` (now the default in `scripts/deploy.py`) so `Session.getActiveUser().getEmail()` automatically stamps every comment, reply, and resolve action with the viewer's Workspace email and avatar — zero OAuth consent prompts.
 
 To read comments users left on a deployed artifact:

@@ -173,6 +173,23 @@
     padding: 6px 10px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
   }
   .composer-footer { display: flex; justify-content: flex-end; gap: 6px; }
+
+  @page { margin: 0.6in; }
+  @media print {
+    .doc-topbar, .comments-rail, .selection-pop, .margin-tools { display: none !important; }
+    body { background: #ffffff !important; padding-top: 0 !important; }
+    body.rail-open main, body.rail-open .page, main, .page {
+      margin: 0 auto !important; padding: 0 !important; max-width: 100% !important;
+    }
+    .commentable.has-threads, .commentable.is-focused, mark.doc-hl, mark.doc-hl.active {
+      background: transparent !important; box-shadow: none !important;
+    }
+    .kpi, .figure, .example, .stat-pill, .card, .table-wrap, table {
+      break-inside: avoid; page-break-inside: avoid;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  }
 </style>
 
 <header class="doc-topbar">
@@ -184,6 +201,7 @@
     <span class="topbar-hint">Highlight any text or click <strong>+</strong> on any block to comment</span>
   </div>
   <div class="topbar-right">
+    <button type="button" class="ga-tool-btn" id="btn-download-pdf" title="Save a clean print-formatted PDF">Download PDF</button>
     <button type="button" class="ga-tool-btn" id="btn-comment-mode" title="Click anywhere on the page to leave a comment">+ Comment Mode</button>
     <button type="button" class="ga-tool-btn" id="btn-toggle-rail">
       <span>Comments</span>
@@ -209,6 +227,7 @@
   (function() {
     var pageEl = document.getElementById('doc-page') || document.querySelector('main') || document.querySelector('article') || document.body;
     var railBody = document.getElementById('rail-body');
+    var btnDownloadPdf = document.getElementById('btn-download-pdf');
     var btnCommentMode = document.getElementById('btn-comment-mode');
     var btnToggleRail = document.getElementById('btn-toggle-rail');
     var btnCloseRail = document.getElementById('btn-close-rail');
@@ -776,6 +795,7 @@
         openComposer(p.anchorId, p.anchorLabel, p.quote);
       }
     });
+    if (btnDownloadPdf) { btnDownloadPdf.addEventListener('click', function() { window.print(); }); }
     btnCommentMode.addEventListener('click', function() { setCommentMode(!state.commentMode); });
     btnToggleRail.addEventListener('click', function() { setRailOpen(!document.body.classList.contains('rail-open')); });
     btnCloseRail.addEventListener('click', function() { setRailOpen(false); });
