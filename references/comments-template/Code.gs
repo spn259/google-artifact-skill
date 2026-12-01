@@ -1,4 +1,5 @@
 var ARTIFACT_TITLE = 'Google Artifact';
+var FAVICON_URL = 'https://raw.githubusercontent.com/spn259/google-artifact-skill/main/assets/favicon.png';
 var THREADS_KEY = 'ARTIFACT_THREADS_V1';
 var PRESENCE_KEY = 'ARTIFACT_PRESENCE_V1';
 var PRESENCE_TTL_MS = 45000;
@@ -12,6 +13,7 @@ function doGet(e) {
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
     .setTitle(ARTIFACT_TITLE)
+    .setFaviconUrl(FAVICON_URL)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 

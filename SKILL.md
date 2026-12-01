@@ -86,7 +86,7 @@ Google artifacts should be **fast to build and clean to read** — target 1–3 
 
 Drop-in template files live in `references/comments-template/`:
 1. Copy `references/comments-template/Code.gs` and `references/comments-template/Comments.html` into your `<build-dir>`.
-2. Set `ARTIFACT_TITLE` at the top of `Code.gs` (and keep `doGet(e)` returning `HtmlService.createTemplateFromFile('Index').evaluate()` with the `?format=json` branch intact).
+2. Set `ARTIFACT_TITLE` (and optionally `FAVICON_URL`, which defaults to a crisp PNG doc icon via `.setFaviconUrl(...)` — note that `<link rel="icon">` inside `Index.html` is ignored by the Apps Script iframe, so `.setFaviconUrl()` on `HtmlOutput` with a public `.png`/`.ico` HTTPS URL is required) at the top of `Code.gs`. Keep `doGet(e)` returning `HtmlService.createTemplateFromFile('Index').evaluate()` with the `?format=json` branch intact.
 3. In `Index.html`, wrap your page content in `<main class="page" id="doc-page">...</main>` and add one line right before `</body>`:
    ```html
    <?!= include('Comments') ?>
