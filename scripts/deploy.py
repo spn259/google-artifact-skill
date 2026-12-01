@@ -126,12 +126,33 @@ def main():
                     help="create a brand-new deployment URL instead of updating the existing one in place")
     ap.add_argument("--read-comments", action="store_true",
                     help="fetch inline comments JSON from the deployed artifact (?format=json) and exit")
+    ap.add_argument("--set-gemini-key", action="store_true",
+                    help="push $GEMINI_API_KEY into Script Properties via authenticated POST (never written to source)")
     args = ap.parse_args()
 
     build = Path(args.dir).expanduser().resolve()
     state_path = build / args.out
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
     script_id = args.script_id or state.get("scriptId")
+
+    if args.set_gemini_key:
+        url = state.get("url")
+        if not url:
+            fail("no url in state — deploy once first")
+        gkey = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not gkey:
+            fail("GEMINI_API_KEY env var is not set")
+        payload = json.dumps({"action": "set_config", "geminiApiKey": gkey}).encode()
+        req = urllib.request.Request(
+            url, data=payload, method="POST",
+            headers={"authorization": "Bearer " + token(), "content-type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req) as resp:
+                print(resp.read().decode("utf-8", errors="ignore"))
+        except urllib.error.HTTPError as e:
+            fail(f"set_gemini_key failed (HTTP {e.code})", e.read().decode("utf-8", errors="ignore"))
+        return
 
     if args.read_comments:
         url = state.get("url")

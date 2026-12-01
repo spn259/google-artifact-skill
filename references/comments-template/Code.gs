@@ -20,6 +20,27 @@ function doGet(e) {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+function doPost(e) {
+  var body = {};
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { body = {}; }
+  var email = '';
+  try { email = Session.getActiveUser().getEmail() || ''; } catch (err) { email = ''; }
+  if (!email) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'workspace auth required' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var props = PropertiesService.getScriptProperties();
+  if (body.action === 'set_config') {
+    if (typeof body.geminiApiKey === 'string') props.setProperty('GEMINI_API_KEY', body.geminiApiKey.trim());
+    if (typeof body.neonEmbedUrl === 'string') props.setProperty('NEON_EMBED_URL', body.neonEmbedUrl.trim());
+    if (typeof body.geminiModel === 'string') props.setProperty('GEMINI_MODEL', body.geminiModel.trim());
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, hasGemini: Boolean(props.getProperty('GEMINI_API_KEY')) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'unknown action' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }
@@ -85,7 +106,10 @@ function _readApprovals_() {
 function _getConfig_() {
   var props = PropertiesService.getScriptProperties();
   return {
-    neonEmbedUrl: props.getProperty('NEON_EMBED_URL') || ''
+    neonEmbedUrl: props.getProperty('NEON_EMBED_URL') || '',
+    geminiKey: props.getProperty('GEMINI_API_KEY') || '',
+    geminiModel: props.getProperty('GEMINI_MODEL') || 'gemini-3.8-flash',
+    geminiTtsModel: props.getProperty('GEMINI_TTS_MODEL') || 'gemini-3.8-flash-lite-tts'
   };
 }
 
